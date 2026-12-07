@@ -55,9 +55,24 @@ button.x{min-height:36px;width:36px;padding:0;font-size:18px;line-height:1}
 input,textarea,select{font:16px "Golos Text",sans-serif;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%;min-height:44px}
 textarea{min-height:70px;resize:vertical}
 label{font-size:14px;color:var(--mute);display:grid;gap:4px}
-.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto;margin-bottom:22px}
-.tabs button{border:0;border-radius:0;background:none;border-bottom:3px solid transparent;color:var(--mute);flex:none}
-.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--blue)}
+.t-hist{--c:light-dark(#1c69d4,#5b9cf0)}.t-plan{--c:light-dark(#d6271d,#ff6b5e)}.t-buy{--c:light-dark(#d97700,#ffad42)}.t-parts{--c:light-dark(#7046c9,#a585f0)}.t-sch{--c:light-dark(#18885a,#4fcf8f)}.t-car{--c:light-dark(#16588e,#6fb0ec)}.t-set{--c:light-dark(#5b6270,#a3a9b5)}
+.tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-bottom:24px}
+.tabs button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:84px;padding:12px 6px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;line-height:1.2;text-align:center;transition:transform .15s,box-shadow .15s,background .15s}
+.tabs .ti{width:30px;height:30px;padding:6px;box-sizing:content-box;border-radius:12px;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent)}
+.tabs button:hover{border-color:var(--c);transform:translateY(-2px)}
+.tabs button[aria-selected=true]{background:var(--c);border-color:var(--c);color:#fff;box-shadow:0 8px 20px -8px var(--c)}
+.tabs button[aria-selected=true] .ti{color:#fff;background:rgba(255,255,255,.2)}
+.tb{position:absolute;top:6px;right:6px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--c);color:#fff;font:600 12px/22px "Golos Text",sans-serif;font-variant-numeric:tabular-nums}
+.tb:empty{display:none}.tb.hot{background:var(--red)}
+.tabs button[aria-selected=true] .tb{background:#fff;color:var(--c)}.tabs button[aria-selected=true] .tb.hot{color:var(--red)}
+@media (max-width:760px){.tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.tabs button{min-height:76px;font-size:12.5px;padding:10px 4px}.tabs .ti{width:24px;height:24px}}
+.shead{display:flex;align-items:center;gap:14px;padding:16px 18px;margin-bottom:18px;border-radius:16px;background:linear-gradient(120deg,color-mix(in srgb,var(--c) 16%,var(--card)),var(--card) 70%);border:1px solid color-mix(in srgb,var(--c) 30%,var(--line))}
+.shead h2{margin:0;color:var(--c);font-size:22px}.shead p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.sico{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--c);color:#fff;box-shadow:0 6px 16px -6px var(--c)}.sico svg{width:26px;height:26px}
+#hist .visit{border-left:5px solid #1c69d4}
+#parts td.art button{color:light-dark(#7046c9,#a585f0);font-weight:600}
+#buy .chk{accent-color:#d97700}
+.set .shead{grid-column:1/-1}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .stat b{display:block;font-size:24px;font-variant-numeric:tabular-nums;white-space:nowrap}.stat span{font-size:14px;color:var(--mute)}
@@ -149,39 +164,39 @@ details.donebox>summary{cursor:pointer;color:var(--mute);margin:20px 0 10px;min-
   <div id="globalMsg"></div>
   <div class="stats" id="stats"></div>
   <nav class="tabs" role="tablist">
-    <button role="tab" data-t="hist" aria-selected="true">История</button>
-    <button role="tab" data-t="plan" aria-selected="false">План ремонтов</button>
-    <button role="tab" data-t="buy" aria-selected="false">Покупки</button>
-    <button role="tab" data-t="parts" aria-selected="false">Запчасти</button>
-    <button role="tab" data-t="sch" aria-selected="false">Регламент</button>
-    <button role="tab" data-t="car" aria-selected="false">Машина</button>
-    <button role="tab" data-t="set" aria-selected="false">Настройки</button>
+    <button role="tab" data-t="hist" aria-selected="true" class="t-hist"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="tl">История</span><span class="tb" id="tb-hist"></span></button>
+    <button role="tab" data-t="plan" aria-selected="false" class="t-plan"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3M8 17h6"/></svg><span class="tl">План ремонтов</span><span class="tb" id="tb-plan"></span></button>
+    <button role="tab" data-t="buy" aria-selected="false" class="t-buy"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h12l2-8H6"/></svg><span class="tl">Покупки</span><span class="tb" id="tb-buy"></span></button>
+    <button role="tab" data-t="parts" aria-selected="false" class="t-parts"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span class="tl">Запчасти</span><span class="tb" id="tb-parts"></span></button>
+    <button role="tab" data-t="sch" aria-selected="false" class="t-sch"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16a9 9 0 0 1 18 0"/><path d="m12 16 4-5"/><circle cx="12" cy="16" r="1.5"/></svg><span class="tl">Регламент</span><span class="tb" id="tb-sch"></span></button>
+    <button role="tab" data-t="car" aria-selected="false" class="t-car"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16v-3l2.2-5h13.6L21 13v3"/><path d="M3 13h18"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><span class="tl">Машина</span><span class="tb" id="tb-car"></span></button>
+    <button role="tab" data-t="set" aria-selected="false" class="t-set"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span class="tl">Настройки</span><span class="tb" id="tb-set"></span></button>
   </nav>
 
-  <section id="hist"></section>
+  <section id="hist"><div class="shead t-hist"><span class="sico"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><h2>История</h2><p>Визиты в сервис и ремонты своими силами</p></div></div><div id="histOut"></div></section>
 
-  <section id="plan" hidden>
+  <section id="plan" hidden><div class="shead t-plan"><span class="sico"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3M8 17h6"/></svg></span><div><h2>План ремонтов</h2><p>Что предстоит сделать: даты, работы и цены</p></div></div>
     <div class="bar2"><p class="muted" id="planSum" style="margin:0"></p><button class="pri" id="planAdd">Добавить ремонт</button></div>
     <div id="planOut"></div>
   </section>
 
-  <section id="buy" hidden>
+  <section id="buy" hidden><div class="shead t-buy"><span class="sico"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h12l2-8H6"/></svg></span><div><h2>Покупки</h2><p>Чек‑лист запчастей для запланированных ремонтов</p></div></div>
     <div class="bar2"><p class="muted" id="buySum" style="margin:0"></p><div class="row"><button id="buyCopy">Скопировать список</button><button class="ghost" id="buyHide">Скрыть купленное</button></div></div>
     <div id="buyOut"></div>
   </section>
 
-  <section id="parts" hidden>
+  <section id="parts" hidden><div class="shead t-parts"><span class="sico"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></span><div><h2>Запчасти</h2><p>Все запчасти с артикулами: поиск и копирование</p></div></div>
     <div class="row" style="margin-bottom:14px"><label style="flex:1 1 280px">Поиск по артикулу, названию или бренду<input id="q" type="search" placeholder="например, 11428575211 или фильтр"></label></div>
     <div id="partsOut"></div>
   </section>
 
-  <section id="sch" hidden>
+  <section id="sch" hidden><div class="shead t-sch"><span class="sico"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16a9 9 0 0 1 18 0"/><path d="m12 16 4-5"/><circle cx="12" cy="16" r="1.5"/></svg></span><div><h2>Регламент</h2><p>Интервалы замен и сколько осталось</p></div></div>
     <p class="muted">Интервалы замен. Последняя замена находится в истории по ключевым словам в названиях работ и запчастей.</p>
     <div id="schOut"></div>
     <div class="row" style="margin-top:14px"><button id="schAdd">Добавить позицию</button><button class="ghost" id="schPreset">Заполнить типовым регламентом</button></div>
   </section>
 
-  <section id="car" hidden>
+  <section id="car" hidden><div class="shead t-car"><span class="sico"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16v-3l2.2-5h13.6L21 13v3"/><path d="M3 13h18"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg></span><div><h2>Машина</h2><p>Данные автомобиля</p></div></div>
     <form id="carForm" class="grid4">
       <label>Марка и модель<input name="model" placeholder="BMW 320i (F30)"></label>
       <label>Год<input name="year" inputmode="numeric"></label>
@@ -194,7 +209,7 @@ details.donebox>summary{cursor:pointer;color:var(--mute);margin:20px 0 10px;min-
     </form>
   </section>
 
-  <section id="set" hidden><div class="set">
+  <section id="set" hidden><div class="shead t-set"><span class="sico"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></span><div><h2>Настройки</h2><p>Распознавание фото и резервная копия</p></div></div><div class="set">
     <div class="box">
       <h3>Распознавание фото</h3>
       <p class="muted">Нужен ключ Claude API (console.anthropic.com → API Keys). Ключ хранится только в этом телефоне и отправляется только в Anthropic. Без ключа визиты вносятся вручную.</p>
@@ -372,7 +387,7 @@ function renderStats(){
   $('#stats').innerHTML=[[rub(allS),'потрачено за всё время'],[rub(yr),'за '+y+' год'],[rub(planOpen().reduce((a,p)=>a+planWorks(p)+planParts(p),0)),'запланировано ремонтов'],[visits.length,'визитов в сервис'],[pc,'позиций запчастей'],[span?(Math.round(allS/span*100)/100).toLocaleString('ru-RU')+' ₽':'—','обслуживание на 1 км']].map(s=>'<div class="stat"><b>'+esc(s[0])+'</b><span>'+esc(s[1])+'</span></div>').join('');
 }
 function renderHist(){
-  const el=$('#hist');
+  const el=$('#histOut');
   if(!visits.length){el.innerHTML='<div class="empty"><b>Пока нет ни одного визита.</b><br>Нажмите «Загрузить заказ‑наряд» и сфотографируйте документ или внесите визит вручную.</div>';return}
   el.innerHTML=visits.map(v=>{
     const d=pd(v.date);
@@ -395,7 +410,7 @@ function renderParts(){
   $('#partsOut').innerHTML='<p class="muted">Найдено позиций: '+f.length+'. Нажмите на артикул, чтобы скопировать.</p><table class="stack"><thead><tr><th>Дата</th><th class="n">Пробег</th><th>Артикул</th><th>Бренд</th><th>Запчасть</th><th class="n">Кол‑во</th><th class="n">Цена</th><th class="n">Сумма</th></tr></thead><tbody>'+
   f.map(r=>'<tr><td>'+dRu(r.v.date)+'</td><td class="n">'+(num(r.v.mileage)?km(r.v.mileage):'')+'</td><td class="art"><button class="sm ghost" data-copy="'+esc(r.p.article)+'" style="min-height:32px;padding:0 8px">'+esc(r.p.article||'—')+'</button></td><td>'+esc(r.p.brand)+'</td><td>'+esc(r.p.name)+'</td><td class="n">'+esc(r.p.qty||1)+'</td><td class="n">'+rub(r.p.price)+'</td><td class="n">'+rub(partSum(r.p))+'</td></tr>').join('')+'</tbody></table>';
 }
-function renderSch(){
+function renderSch(){queueMicrotask(()=>renderBadges());
   const el=$('#schOut');
   if(!sched.length){el.innerHTML='<div class="empty">Регламент пуст. Добавьте позиции или заполните типовым регламентом и поправьте интервалы под свою машину.</div>';return}
   el.innerHTML='<table class="stack sch"><thead><tr><th>Позиция</th><th>Каждые, км</th><th>Каждые, мес.</th><th>Ключевые слова (через запятую)</th><th>Последняя замена</th><th>Статус</th><th></th></tr></thead><tbody>'+
@@ -403,7 +418,15 @@ function renderSch(){
 }
 function renderCar(){const f=$('#carForm');for(const k of ['model','year','vin','plate','engine','gearbox','notes'])f[k].value=car[k]||''}
 function renderSet(){$('#keyState').textContent=apiKey?'Ключ сохранён: '+apiKey.slice(0,10)+'…'+apiKey.slice(-4):'Ключ не задан: распознавание выключено.';$('#apiKey').value=''}
-function renderAll(){renderOdo();renderGauges();renderStats();renderHist();renderParts();renderSch();renderPlans();renderBuy();renderCar();renderSet()}
+
+function renderBadges(){
+  const set=(k,v,hot)=>{const b=$('#tb-'+k);if(!b)return;b.textContent=v||'';b.classList.toggle('hot',!!hot)};
+  set('hist',visits.length);
+  const op=planOpen();set('plan',op.length,op.some(p=>p.priority==='high'));
+  let left=0;for(const p of op)for(const x of p.parts||[])if(!x.bought)left++;set('buy',left);
+  const over=sched.filter(it=>statusFor(it).st==='over').length;set('sch',over,true);
+}
+function renderAll(){renderOdo();renderGauges();renderStats();renderHist();renderParts();renderSch();renderPlans();renderBuy();renderCar();renderSet();renderBadges()}
 
 /* ---------- tabs, confirm, viewer ---------- */
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));for(const s of ['hist','plan','buy','parts','sch','car','set'])$('#'+s).hidden=s!==b.dataset.t});
@@ -552,14 +575,14 @@ function planCard(p){
   (p.notes?'<p class="muted" style="margin:10px 0 0">'+esc(p.notes)+'</p>':'')+
   '<div class="vacts">'+(done?'':'<button class="sm pri" data-pdone="'+esc(p.id)+'">Сделано → в историю</button>')+'<button class="sm" data-pedit="'+esc(p.id)+'">Изменить</button><button class="sm ghost" data-pdel="'+esc(p.id)+'">Удалить</button></div></article>';
 }
-function renderPlans(){
+function renderPlans(){queueMicrotask(()=>renderBadges());
   const open=sortPlans(planOpen()),done=plans.filter(p=>p.status==='done').sort((a,b)=>(b.doneDate||b.date||'').localeCompare(a.doneDate||a.date||''));
   const sum=open.reduce((a,p)=>a+planWorks(p)+planParts(p),0),noPrice=open.filter(p=>!(planWorks(p)+planParts(p))).length;
   $('#planSum').textContent=open.length?('Запланировано: '+open.length+' · на '+rub(sum)+(noPrice?' · без цены: '+noPrice:'')):'Запланированных ремонтов нет.';
   $('#planOut').innerHTML=(open.length?open.map(planCard).join(''):'<div class="empty">Добавьте ремонт: рекомендацию сервиса, плановую замену или то, что заметили сами.</div>')+
     (done.length?'<details class="donebox"><summary>Выполнено ('+done.length+')</summary>'+done.map(planCard).join('')+'</details>':'');
 }
-function renderBuy(){
+function renderBuy(){queueMicrotask(()=>renderBadges());
   const groups=sortPlans(planOpen()).filter(p=>(p.parts||[]).length);
   let all=0,got=0,left=0,leftSum=0;
   for(const p of groups)for(const x of p.parts){all++;if(x.bought)got++;else{left++;leftSum+=partSum(x)}}
