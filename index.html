@@ -686,6 +686,10 @@ $('#btnXls').onclick=async()=>{
     X.utils.book_append_sheet(wb,sh(wr,[12,12,22,44,8,10]),'Работы');
     X.utils.book_append_sheet(wb,sh(sched.map(it=>{const s=statusFor(it);return{'Позиция':it.name,'Интервал, км':num(it.km)||null,'Интервал, мес.':num(it.months)||null,'Последняя замена':s.last?pd(s.last.date):null,'Пробег замены':s.last?num(s.last.mileage)||null:null,'Следующая':s.last?s.txt:''}}),[34,12,12,14,14,36]),'Регламент');
     X.utils.book_append_sheet(wb,sh([{'Машина':car.model||'','Год':car.year||'','VIN':car.vin||'','Госномер':car.plate||'','Двигатель':car.engine||'','КПП':car.gearbox||'','Пробег, км':curKm(),'Заметки':car.notes||''}],[24,6,20,12,16,14,12,30]),'Машина');
+    {const all=sortPlans(plans.filter(p=>p.status!=='done')).concat(plans.filter(p=>p.status==='done'));
+    X.utils.book_append_sheet(wb,sh(all.map(p=>({'Ремонт':p.title,'Приоритет':PR[p.priority]||'','Статус':ST[p.status]||p.status||'','Дата':pd(p.date)||p.date||'','Работы':(p.works||[]).map(w=>w.name+(num(w.price)?' — '+num(w.price).toLocaleString('ru-RU')+' ₽':'')).join('; '),'Работы, ₽':planWorks(p),'Запчасти, ₽':planParts(p),'Итого, ₽':planWorks(p)+planParts(p),'Откуда':p.source||'','Заметки':p.notes||''})),[36,14,16,12,50,12,12,12,30,50]),'План ремонтов');
+    const buy=[];for(const p of sortPlans(plans.filter(p=>p.status!=='done')))for(const x of p.parts||[])buy.push({'Куплено':x.bought?'да':'','Ремонт':p.title,'Приоритет':PR[p.priority]||'','Артикул':x.article||'','Бренд':x.brand||'','Запчасть':x.name||'','Кол-во':num(x.qty)||1,'Цена, ₽':num(x.price)||null,'Сумма, ₽':partSum(x)||null});
+    X.utils.book_append_sheet(wb,sh(buy,[9,34,14,16,12,40,8,10,10]),'Покупки')}
     const out=X.write(wb,{type:'array',bookType:'xlsx',cellDates:true});
     await giveFile('Сервисная книжка '+today()+'.xlsx',new Blob([out]),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
   }catch{note('Не удалось сформировать файл')}
