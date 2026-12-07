@@ -208,6 +208,7 @@ details.donebox>summary{cursor:pointer;color:var(--mute);margin:20px 0 10px;min-
       <input type="file" id="bkFile" accept=".json,application/json" hidden>
       <p class="muted" id="storeState"></p>
     </div>
+    <p class="muted" style="text-align:center">Версия приложения: 07.12.2026</p>
   </div></section>
 </div></main>
 
@@ -707,7 +708,14 @@ try{
   navigator.storage?.persist?.().catch(()=>{});
   await reload();showStore();
 }catch{gmsg('Браузер не даёт сохранять данные. Откройте приложение в обычном (не приватном) режиме Safari или Chrome.')}
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  const hadCtrl=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtrl&&!reloaded){reloaded=true;location.reload()}});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+    const chk=()=>reg.update().catch(()=>{});chk();
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
+  }).catch(()=>{});
+}
 </script>
 </body>
 </html>
