@@ -610,7 +610,8 @@ function shopLinks(x){
   const a=String(x.article||'').replace(/\s+/g,'');
   if(!a)return '<div class="it-s"><a href="https://yandex.ru/search/?text='+encodeURIComponent((x.name||'')+' '+CAR_Q+' артикул')+'" target="_blank" rel="noopener">Найти артикул ↗</a></div>';
   const e=encodeURIComponent(a);
-  return '<div class="it-s"><span>Купить:</span><a href="https://www.exist.ru/Price/?pcode='+e+'" target="_blank" rel="noopener">Exist ↗</a><a href="https://emex.ru/f?detailNum='+e+'" target="_blank" rel="noopener">Emex ↗</a><a href="https://www.autodoc.ru/price/'+e+'" target="_blank" rel="noopener">Autodoc ↗</a></div>';
+  const q=encodeURIComponent(a+(x.brand?' '+String(x.brand).split('/')[0].trim():''));
+  return '<div class="it-s"><span>Купить:</span><a href="https://www.exist.ru/Price/?pcode='+e+'" target="_blank" rel="noopener">Exist ↗</a><a href="https://www.ozon.ru/search/?text='+q+'" target="_blank" rel="noopener">Ozon ↗</a><a href="https://market.yandex.ru/search?text='+q+'" target="_blank" rel="noopener">Я.Маркет ↗</a><a href="https://yandex.ru/search/?text='+q+'+купить" target="_blank" rel="noopener">Яндекс ↗</a></div>';
 }
 function partItem(x,o={}){
   const q=num(x.qty)||1,pr=num(x.price);
