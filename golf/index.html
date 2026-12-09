@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Golf GTI — сервисная книжка</title>
+<meta name="theme-color" content="#111214">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ТО GTI">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: деловой, спокойный — личный журнал обслуживания одной машины.
+   IDEA: сервисная книжка: одометр сверху, визиты отмечены штампами СТО.
+   PICTURE: крупный одометр с цифрами в ячейках и шкалы «до замены» рядом.
+   COLOUR and TYPE: белый лист, чёрная панель с сотами решётки GTI, красная полоса и красная подсветка одометра; красный только для «пора». Golos Text.
+   LAYOUT: панель приборов во всю ширину, ниже вкладки История / Запчасти / Регламент / Машина. */
+:root{color-scheme:light dark;--bg:light-dark(#f7f7f5,#121314);--card:light-dark(#fff,#1b1c1e);--ink:light-dark(#16171a,#ececea);--mute:light-dark(#62656b,#9a9da3);--line:light-dark(#e3e3df,#2c2e31);--dash:#111214;--red:#e0261c;--blue:light-dark(#c8102e,#ff5a66);--mb:#81c4ff;--md:#16588e;--mr:#e7222e;--ok:light-dark(#1f7a4d,#4fbf86);--warn:light-dark(#b86b00,#f0a640)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom);overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.05;margin:0;font-weight:700;text-wrap:balance}
+h2{font-size:22px;margin:0 0 12px;font-weight:600}
+.dash{background:var(--dash) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48' viewBox='0 0 28 48'%3E%3Cpath d='M14 0l14 8v16l-14 8L0 24V8zM14 32l14 8v16M14 32L0 40v16' fill='none' stroke='%23ffffff' stroke-opacity='.045' stroke-width='1.2'/%3E%3C/svg%3E");color:#f2f2f0;padding-top:max(clamp(20px,3.5vw,48px),env(safe-area-inset-top));position:relative;border-top:4px solid #d6001c;box-shadow:inset 0 -3px 0 #d6001c}
+.dash .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.car{color:#a9acb2;margin:6px 0 18px}
+.odo{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.odo span{background:#0c0d0f;border:1px solid #33363b;border-radius:6px;font:600 clamp(28px,5vw,52px)/1 "Golos Text";font-variant-numeric:tabular-nums;padding:10px clamp(6px,1vw,12px);box-shadow:inset 0 -14px 18px rgba(255,255,255,.04);color:#ff3b3b;text-shadow:0 0 12px rgba(255,40,40,.5)}
+.odo span.u{background:none;border:0;box-shadow:none;font-size:18px;color:#a9acb2;padding-left:8px}
+.odoedit{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;color:#a9acb2;font-size:14px}
+.odoedit input{width:150px;background:#0c0d0f;color:#fff;border-color:#3a3d42}
+.gauges{display:grid;gap:12px}
+.g{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;font-size:15px}
+.g b{font-weight:500}.g em{font-style:normal;color:#c4c6ca;white-space:nowrap;font-variant-numeric:tabular-nums}
+.g .bar{grid-column:1/-1;height:8px;border-radius:4px;background:#30333a;overflow:hidden}
+.g .bar i{display:block;height:100%;border-radius:4px;background:#5fc28c;transition:width .6s}
+.g.soon .bar i{background:#f0a640}.g.over .bar i{background:var(--red)}.g.over em{color:#ff8a80}
+.gempty{color:#a9acb2;font-size:15px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+button,.btn{font:500 15px "Golos Text",sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:#c8102e;border-color:#c8102e;color:#fff}
+button.ghost{background:transparent}
+.dash button:not(.pri){background:#2a2d32;border-color:#3a3d42;color:#f2f2f0}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #81c4ff;outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+button.sm{min-height:36px;padding:0 12px;font-size:14px}
+button.x{min-height:36px;width:36px;padding:0;font-size:18px;line-height:1}
+input,textarea,select{font:16px "Golos Text",sans-serif;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%;min-height:44px}
+textarea{min-height:70px;resize:vertical}
+label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+.t-hist{--c:light-dark(#3a3f47,#c3c8d0)}.t-plan{--c:light-dark(#d6271d,#ff6b5e)}.t-buy{--c:light-dark(#d97700,#ffad42)}.t-parts{--c:light-dark(#7046c9,#a585f0)}.t-sch{--c:light-dark(#18885a,#4fcf8f)}.t-car{--c:light-dark(#16588e,#6fb0ec)}.t-set{--c:light-dark(#5b6270,#a3a9b5)}
+.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:24px}
+.tabs button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:84px;padding:12px 6px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;line-height:1.2;text-align:center;transition:transform .15s,box-shadow .15s,background .15s}
+.tabs .ti{width:30px;height:30px;padding:6px;box-sizing:content-box;border-radius:12px;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent)}
+.tabs button:hover{border-color:var(--c);transform:translateY(-2px)}
+.tabs button[aria-selected=true]{background:var(--c);border-color:var(--c);color:#fff;box-shadow:0 8px 20px -8px var(--c)}
+.tabs button[aria-selected=true] .ti{color:#fff;background:rgba(255,255,255,.2)}
+.tb{position:absolute;top:6px;right:6px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--c);color:#fff;font:600 12px/22px "Golos Text",sans-serif;font-variant-numeric:tabular-nums}
+.tb:empty{display:none}.tb.hot{background:var(--red)}
+.tabs button[aria-selected=true] .tb{background:#fff;color:var(--c)}.tabs button[aria-selected=true] .tb.hot{color:var(--red)}
+@media (max-width:760px){.tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tabs button{min-height:76px;font-size:12.5px;padding:10px 4px}.tabs .ti{width:24px;height:24px}}
+.shead{display:flex;align-items:center;gap:14px;padding:16px 18px;margin-bottom:18px;border-radius:16px;background:linear-gradient(120deg,color-mix(in srgb,var(--c) 16%,var(--card)),var(--card) 70%);border:1px solid color-mix(in srgb,var(--c) 30%,var(--line))}
+.shead h2{margin:0;color:var(--c);font-size:22px}.shead p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.sico{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--c);color:#fff;box-shadow:0 6px 16px -6px var(--c)}.sico svg{width:26px;height:26px}
+#hist .visit{border-left:5px solid #c8102e}
+#parts td.art button{color:light-dark(#7046c9,#a585f0);font-weight:600}
+#buy .chk{accent-color:#d97700}
+.set .shead{grid-column:1/-1}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stat b{display:block;font-size:24px;font-variant-numeric:tabular-nums;white-space:nowrap}.stat span{font-size:14px;color:var(--mute)}
+.visit{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:18px}
+.stamp{width:92px;height:92px;border:2.5px solid var(--blue);border-radius:50%;color:var(--blue);display:grid;place-content:center;text-align:center;transform:rotate(-8deg);font-weight:700;line-height:1.15;font-size:15px}
+.stamp small{display:block;font-size:12px;font-weight:500}
+.vhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+.vhead h3{margin:0;font-size:19px}.vsum{font-size:19px;font-weight:600;white-space:nowrap}
+.meta{color:var(--mute);font-size:14px;margin:2px 0 10px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:500;color:var(--mute);font-size:13px;border-bottom:1px solid var(--line);padding:6px 8px}
+td{border-bottom:1px solid var(--line);padding:7px 8px;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.art{font-weight:600;white-space:nowrap}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.thumbs a img,.thumbs img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block}
+.vacts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:32px;text-align:center;color:var(--mute)}
+.muted{color:var(--mute);font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.sch td input{min-height:38px;padding:6px 8px}
+.pill{display:inline-block;font-size:13px;padding:2px 9px;border-radius:20px;white-space:nowrap;border:1px solid currentColor}
+.pill.ok{color:var(--ok)}.pill.soon{color:var(--warn)}.pill.over{color:var(--red)}.pill.na{color:var(--mute)}
+dialog{border:0;border-radius:16px;padding:0;width:min(980px,96vw);max-height:92vh;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.dh{position:sticky;top:0;background:var(--bg);padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:2}
+.db{padding:18px 20px}
+.df{position:sticky;bottom:0;background:var(--bg);padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;align-items:center}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:26px;text-align:center;cursor:pointer;background:var(--card)}
+.drop.on{border-color:var(--blue)}
+.lines{display:grid;gap:8px;margin:8px 0 6px}
+.ln{display:grid;gap:6px;align-items:center}
+.ln.w{grid-template-columns:minmax(0,1fr) 90px 120px 36px}
+.ln.p{grid-template-columns:150px 120px minmax(0,1fr) 70px 110px 36px}
+.lh{font-size:13px;color:var(--mute)}
+.status{font-size:15px;padding:10px 14px;border-radius:10px;background:var(--card);border:1px solid var(--line);margin:12px 0}
+.status.err{border-color:var(--red);color:var(--red)}
+.note{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--dash);color:#fff;padding:12px 18px;border-radius:10px;z-index:99;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none}
+.note.show{opacity:1}
+.scroll{overflow-x:auto}
+section[hidden]{display:none}
+@media(max-width:820px){.dash .wrap{grid-template-columns:minmax(0,1fr)}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.g{grid-template-columns:minmax(0,1fr)}.g em{white-space:normal;font-size:14px}.visit{grid-template-columns:minmax(0,1fr)}.stamp{width:78px;height:78px;font-size:13px}
+.ln.w,.ln.p{grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--card);padding:8px;border-radius:10px;border:1px solid var(--line)}
+.ln .wide{grid-column:1/-1}.lh{display:none}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+.ln.pw{grid-template-columns:minmax(0,1fr) 130px 36px}
+.ln.pp{grid-template-columns:44px 140px 110px minmax(0,1fr) 64px 110px 36px}
+.chk{width:22px;height:22px;min-height:0;padding:0;accent-color:#c8102e;cursor:pointer}
+.plan{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.plan.high{border-left-color:var(--red)}.plan.mid{border-left-color:var(--warn)}.plan.low{border-left-color:var(--ok)}.plan.done{opacity:.75}
+.plan h3{margin:0;font-size:19px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.tag{font-size:13px;padding:2px 10px;border-radius:20px;border:1px solid var(--line);white-space:nowrap;color:var(--mute)}
+.tag.high{color:var(--red);border-color:currentColor}.tag.mid{color:var(--warn);border-color:currentColor}.tag.low{color:var(--ok);border-color:currentColor}.tag.late{background:var(--red);color:#fff;border-color:var(--red)}
+tr.bought td{color:var(--mute)}tr.bought .art{text-decoration:line-through}
+.buyhead{margin:22px 0 4px;font-size:17px;font-weight:600}
+.buyrow{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.buyrow.got{color:var(--mute)}.buyrow.got b{text-decoration:line-through}
+.buyrow .n{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+details.donebox>summary{cursor:pointer;color:var(--mute);margin:20px 0 10px;min-height:44px;display:flex;align-items:center;font-weight:500}
+.bar2{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+@media(max-width:600px){.ln.pw,.ln.pp{grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--card);padding:8px;border-radius:10px;border:1px solid var(--line)}}
+@media(prefers-reduced-motion:reduce){.g .bar i{transition:none}}
+.viewer{width:min(1000px,96vw)}.viewer img{display:block;max-width:100%;max-height:80vh;margin:0 auto}
+.thumbs button{padding:0;border:0;background:none;min-height:0}
+.set{display:grid;gap:18px;max-width:720px}.set .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.set h3{margin:0 0 8px;font-size:18px}
+.ilist{display:grid;gap:8px;margin-top:14px}
+.ilh{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.it{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px;border-radius:12px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--ic)}
+.plan .it,.visit .it{background:light-dark(#fafaf8,#222326)}
+.it-ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;color:var(--ic);background:color-mix(in srgb,var(--ic) 15%,transparent)}.it-ic svg{width:26px;height:26px}
+.it-n{font-weight:650;font-size:16px;line-height:1.3;color:var(--ink)}
+.it-a{margin-top:5px;font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.it-a button{min-height:0;padding:2px 8px;border-radius:6px;border:1px solid color-mix(in srgb,var(--ic) 40%,var(--line));background:color-mix(in srgb,var(--ic) 9%,transparent);color:var(--ic);font:600 13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.02em}
+.it-p{margin-top:5px;font-size:14px;font-variant-numeric:tabular-nums}.it-p b{font-weight:650}
+.it-l{margin-top:5px;font-size:12.5px;color:var(--mute)}.it-l.nw{color:var(--warn)}
+.it.got{opacity:.7}.it.got .it-n{text-decoration:line-through}
+.it .chk{width:24px;height:24px;margin-top:11px}
+@media (max-width:520px){.it{grid-template-columns:40px minmax(0,1fr) auto;gap:10px;padding:10px}.it-ic{width:40px;height:40px}.it-ic svg{width:22px;height:22px}}
+.it-s{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
+.it-s a{display:inline-flex;align-items:center;min-height:28px;padding:0 10px;border-radius:14px;background:light-dark(#fdeef0,#3a1d21);color:var(--blue);text-decoration:none;font-weight:500}
+.it-s a:hover{background:light-dark(#fadadf,#4a2328)}
+.buyrow .it-s{margin-top:4px}
+.teaser{align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:20px;border-radius:16px;background:linear-gradient(135deg,rgba(214,0,28,.18),rgba(255,255,255,.03));border:1px solid rgba(214,0,28,.35)}
+.gti{font:800 italic clamp(44px,7vw,72px)/.9 "Golos Text",sans-serif;letter-spacing:.02em;color:#fff;text-shadow:3px 3px 0 #d6001c}
+.tz-t{margin:0;color:#c4c6ca;font-size:15px}
+.dash .money-btn{align-self:flex-start;background:#d6001c;color:#fff;border-color:#d6001c;font-weight:600;box-shadow:0 8px 22px -8px #d6001c}
+.dash .money-btn:hover{background:#b80018}
+.money{margin-bottom:24px;padding:22px;border-radius:18px;background:light-dark(#fff4f4,#2a1416);border:2px solid #d6001c;box-shadow:0 14px 40px -18px #d6001c}
+.money.boom{animation:boom .6s ease-out}
+@keyframes boom{0%{transform:scale(.96);opacity:0}60%{transform:scale(1.015);opacity:1}100%{transform:none}}
+.m-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.m-k{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#d6001c}
+.m-sum{font:800 clamp(40px,9vw,76px)/1.05 "Golos Text",sans-serif;font-variant-numeric:tabular-nums;color:light-dark(#b0001a,#ff4d5e);margin:4px 0;text-shadow:0 2px 0 light-dark(rgba(214,0,28,.12),rgba(0,0,0,.4))}
+.m-sub{color:var(--mute);font-size:15px}.m-sub b{color:var(--ink)}
+.m-cmp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}
+.m-l{color:var(--mute);font-size:14px;margin-right:4px}
+.m-c{padding:6px 12px;border-radius:20px;background:var(--card);border:1px solid var(--line);font-size:14px}.m-c b{color:#d6001c}
+.money .stats{margin:0;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+@media (max-width:520px){.money .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.money .stat b{font-size:19px}}
+.carf{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))!important}
+@media (prefers-reduced-motion:reduce){.money.boom{animation:none}}
+.t-fw{--c:light-dark(#7046c9,#a585f0)}
+.fwc{background:var(--card);border:1px solid var(--line);border-left:5px solid #7046c9;border-radius:14px;padding:16px;margin-bottom:14px}
+.fwc.cur{border-left-color:#c8102e;box-shadow:0 8px 24px -14px #c8102e}
+.fw-h{display:flex;gap:12px;align-items:flex-start}
+.fw-ic{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;color:#7046c9;background:color-mix(in srgb,#7046c9 14%,transparent)}.fw-ic svg{width:26px;height:26px}
+.fwc.cur .fw-ic{color:#c8102e;background:color-mix(in srgb,#c8102e 14%,transparent)}
+.fw-t{font-weight:650;font-size:17px;line-height:1.3}
+.fw-cur{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;background:#c8102e;color:#fff;vertical-align:2px}
+.fw-m{font-size:13px;color:var(--mute);margin-top:3px;overflow-wrap:anywhere}
+.fw-n{font-size:14px;margin-top:6px;white-space:pre-wrap}
+.lg{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:light-dark(#faf8fd,#23212a);border:1px solid var(--line)}
+.lg-t{font-weight:600;font-size:14px;overflow-wrap:anywhere}
+.lg-a{display:flex;gap:4px;flex:none}.lg-a .sm{min-height:36px;padding:0 10px}
+@media (max-width:760px){.tabs button{font-size:11.5px}}
+.carx{display:grid;gap:16px;margin-top:16px}
+.cbox{border:1px solid var(--line);border-radius:14px;padding:14px 16px 16px;margin:0;background:var(--card)}
+.cbox legend{font-weight:650;padding:0 6px;color:var(--ink)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.cbox textarea{width:100%;box-sizing:border-box;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input.mono,.vinchip{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em}
+.ccard{border-radius:16px;padding:18px;color:#fff;background:linear-gradient(135deg,#c8102e,#7a0a1c);box-shadow:0 12px 30px -16px #c8102e}
+.cc-t{font-size:22px;font-weight:700}.cc-s{opacity:.85;margin-top:2px}
+.cc-row{display:grid;grid-template-columns:2fr 1fr 1fr;gap:14px;margin-top:16px}
+@media (max-width:620px){.cc-row{grid-template-columns:1fr 1fr}.cc-row>div:first-child{grid-column:1/-1}}
+.cc-l{font-size:12px;text-transform:uppercase;letter-spacing:.08em;opacity:.75;margin-bottom:4px}
+.vinchip{font-size:17px;font-weight:600;color:#fff;background:rgba(255,255,255,.16);border:1px dashed rgba(255,255,255,.55);border-radius:8px;padding:6px 10px;cursor:pointer;min-height:auto;word-break:break-all}
+.cc-i{font-size:13px;opacity:.9;margin-top:6px}.cw{color:#ffe08a}
+.plate{display:inline-block;background:#fff;color:#111;border:2px solid #111;border-radius:6px;padding:3px 8px;font-weight:700;font-family:ui-monospace,Menlo,monospace}
+.cc-km{font-size:18px;font-weight:700}
+.cc-due{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.cc-due:empty{display:none}
+.due{font-size:13px;padding:4px 10px;border-radius:20px;background:rgba(255,255,255,.18)}.due.warn{background:#ffd34d;color:#3a2a00}.due.bad{background:#fff;color:#c8102e;font-weight:700}
+</style>
+</head>
+<body>
+<header class="dash band"><div class="wrap">
+  <div>
+    <h1 id="carTitle">Сервисная книжка</h1>
+    <p class="car" id="carSub">Укажите машину в «Настройках»</p>
+    <div class="odo" id="odo" aria-label="Текущий пробег"></div>
+    <div class="odoedit"><span>Пробег сейчас</span><input id="odoIn" type="number" inputmode="numeric" min="0" placeholder="км"><button class="sm" id="odoSave">Обновить</button></div>
+    <div class="acts">
+      <button class="pri" id="btnUpload">Загрузить заказ‑наряд</button>
+      <button id="btnManual">Добавить вручную</button>
+      <button id="btnXls">Выгрузить в Excel</button>
+    </div>
+  </div>
+  <div class="teaser"><div class="gti">GTI</div><p class="tz-t">Сколько стоит удовольствие — спрятано. Нервы берегите.</p><button class="pri money-btn" id="moneyBtn" aria-expanded="false" aria-controls="money">💸 Открыть «Налог на удовольствие»</button><div id="gauges" hidden></div></div>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <div id="globalMsg"></div>
+  <section class="money" id="money" hidden>
+    <div class="m-head"><div><div class="m-k">Налог на удовольствие</div><div class="m-sum" id="mSum">0 ₽</div><div class="m-sub" id="mSub"></div></div><button class="ghost sm" id="moneyClose">Спрятать обратно</button></div>
+    <div class="m-cmp" id="mCmp"></div>
+    <div class="stats" id="stats"></div>
+  </section>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-t="hist" aria-selected="true" class="t-hist"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="tl">История</span><span class="tb" id="tb-hist"></span></button>
+    <button role="tab" data-t="plan" aria-selected="false" class="t-plan"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3M8 17h6"/></svg><span class="tl">План ремонтов</span><span class="tb" id="tb-plan"></span></button>
+    <button role="tab" data-t="buy" aria-selected="false" class="t-buy"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h12l2-8H6"/></svg><span class="tl">Покупки</span><span class="tb" id="tb-buy"></span></button>
+    <button role="tab" data-t="car" aria-selected="false" class="t-car"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16v-3l2.2-5h13.6L21 13v3"/><path d="M3 13h18"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><span class="tl">Машина</span><span class="tb" id="tb-car"></span></button>
+    <button role="tab" data-t="fw" aria-selected="false" class="t-fw"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span class="tl">Прошивки</span><span class="tb" id="tb-fw"></span></button>
+    <button role="tab" data-t="set" aria-selected="false" class="t-set"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span class="tl">Настройки</span><span class="tb" id="tb-set"></span></button>
+  </nav>
+
+  <section id="hist"><div class="shead t-hist"><span class="sico"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><h2>История</h2><p>Визиты в сервис и ремонты своими силами</p></div></div><div id="histOut"></div></section>
+
+  <section id="plan" hidden><div class="shead t-plan"><span class="sico"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3M8 17h6"/></svg></span><div><h2>План ремонтов</h2><p>Что предстоит сделать: даты, работы и цены</p></div></div>
+    <div class="bar2"><p class="muted" id="planSum" style="margin:0"></p><button class="pri" id="planAdd">Добавить ремонт</button></div>
+    <div id="planOut"></div>
+  </section>
+
+  <section id="buy" hidden><div class="shead t-buy"><span class="sico"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h12l2-8H6"/></svg></span><div><h2>Покупки</h2><p>Чек‑лист запчастей для запланированных ремонтов</p></div></div>
+    <div class="bar2"><p class="muted" id="buySum" style="margin:0"></p><div class="row"><button id="buyCopy">Скопировать список</button><button class="ghost" id="buyHide">Скрыть купленное</button></div></div>
+    <div id="buyOut"></div>
+  </section>
+
+  <section id="parts" hidden><div class="shead t-parts"><span class="sico"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></span><div><h2>Запчасти</h2><p>Все запчасти с артикулами: поиск и копирование</p></div></div>
+    <div class="row" style="margin-bottom:14px"><label style="flex:1 1 280px">Поиск по артикулу, названию или бренду<input id="q" type="search" placeholder="например, 11428575211 или фильтр"></label></div>
+    <div id="partsOut"></div>
+  </section>
+
+  <section id="sch" hidden><div class="shead t-sch"><span class="sico"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16a9 9 0 0 1 18 0"/><path d="m12 16 4-5"/><circle cx="12" cy="16" r="1.5"/></svg></span><div><h2>Регламент</h2><p>Интервалы замен и сколько осталось</p></div></div>
+    <p class="muted">Интервалы замен. Последняя замена находится в истории по ключевым словам в названиях работ и запчастей.</p>
+    <div id="schOut"></div>
+    <div class="row" style="margin-top:14px"><button id="schAdd">Добавить позицию</button><button class="ghost" id="schPreset">Заполнить типовым регламентом</button></div>
+  </section>
+
+  <section id="car" hidden><div class="shead t-car"><span class="sico"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16v-3l2.2-5h13.6L21 13v3"/><path d="M3 13h18"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg></span><div><h2>Машина</h2><p>VIN, документы, агрегаты, страховка — всё под рукой</p></div></div>
+    <div id="carCard"></div>
+    <form id="carForm" class="carx"></form>
+  </section>
+
+  <section id="fw" hidden><div class="shead t-fw"><span class="sico"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></span><div><h2>Прошивки и логи</h2><p>Файлы прошивок (.bin, .ori, .mod) и логи VCDS / ME7Logger к ним</p></div></div>
+    <div class="bar2"><p class="muted" id="fwSum" style="margin:0"></p><button class="pri" id="fwAdd">Загрузить прошивку</button></div>
+    <input type="file" id="fwFile" hidden><input type="file" id="logFile" multiple hidden>
+    <div id="fwOut"></div>
+  </section>
+
+  <section id="set" hidden><div class="shead t-set"><span class="sico"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></span><div><h2>Настройки</h2><p>Распознавание фото и резервная копия</p></div></div><div class="set">
+    <div class="box">
+      <h3>Распознавание фото</h3>
+      <p class="muted">Нужен ключ Claude API (console.anthropic.com → API Keys). Ключ хранится только в этом телефоне и отправляется только в Anthropic. Без ключа визиты вносятся вручную.</p>
+      <div class="row"><label style="flex:1 1 260px">Ключ API<input id="apiKey" type="password" autocomplete="off" placeholder="sk-ant-…"></label><button id="keySave">Сохранить</button><button class="ghost" id="keyDel">Удалить ключ</button></div>
+      <p class="muted" id="keyState"></p>
+    </div>
+    <div class="box">
+      <h3>Резервная копия</h3>
+      <p class="muted">Все данные и фото хранятся только в этом браузере. Сохраняйте копию раз в месяц и после каждого визита в сервис: из неё можно восстановить всё на новом телефоне.</p>
+      <div class="row"><button class="pri" id="bkSave">Сохранить копию</button><button id="bkLoad">Восстановить из копии</button></div>
+      <input type="file" id="bkFile" accept=".json,application/json" hidden>
+      <p class="muted" id="storeState"></p>
+    </div>
+    <p class="muted" style="text-align:center">Версия приложения: 07.12.2026</p>
+  </div></section>
+</div></main>
+
+<dialog id="dlg">
+  <div class="dh"><h2 style="margin:0" id="dlgTitle">Заказ‑наряд</h2><button class="x ghost" id="dlgClose" aria-label="Закрыть">×</button></div>
+  <div class="db">
+    <div id="upStep">
+      <div class="drop" id="drop" tabindex="0">
+        <b>Сфотографируйте заказ‑наряд или выберите фото</b><br>
+        <span class="muted">Можно несколько страниц одного документа.</span>
+      </div>
+      <input type="file" id="file" accept="image/*" multiple hidden>
+      <div class="thumbs" id="upThumbs"></div>
+    </div>
+    <div id="recStatus"></div>
+    <form id="vform" autocomplete="off">
+      <div class="grid4">
+        <label>Дата<input name="date" type="date" required></label>
+        <label>Пробег, км<input name="mileage" type="number" inputmode="numeric" min="0"></label>
+        <label>СТО<input name="shop"></label>
+        <label>№ заказ‑наряда<input name="orderNo"></label>
+      </div>
+      <h2 style="margin-top:20px">Работы</h2>
+      <div class="ln w lh"><span>Название</span><span>Н/ч</span><span>Сумма, ₽</span><span></span></div>
+      <div class="lines" id="wLines"></div>
+      <button type="button" class="sm" id="addW">+ работа</button>
+      <h2 style="margin-top:20px">Запчасти и материалы</h2>
+      <div class="ln p lh"><span>Артикул</span><span>Бренд</span><span>Название</span><span>Кол‑во</span><span>Цена за ед., ₽</span><span></span></div>
+      <div class="lines" id="pLines"></div>
+      <button type="button" class="sm" id="addP">+ запчасть</button>
+      <div class="grid4" style="margin-top:20px">
+        <label>Итого по документу, ₽<input name="total" type="number" step="0.01" min="0"></label>
+        <label style="grid-column:span 3">Комментарий<input name="notes"></label>
+      </div>
+      <p class="muted" id="calcSum"></p>
+    </form>
+  </div>
+  <div class="df"><span class="muted" id="dlgMsg" style="margin-right:auto"></span><button class="ghost" id="dlgCancel">Отмена</button><button class="pri" id="dlgSave">Сохранить визит</button></div>
+</dialog>
+
+<dialog id="pdlg">
+  <div class="dh"><h2 style="margin:0" id="pdTitle">Ремонт</h2><button class="x ghost" id="pdClose" aria-label="Закрыть">×</button></div>
+  <div class="db"><form id="pform" autocomplete="off">
+    <div class="grid4">
+      <label style="grid-column:span 2">Что сделать<input name="title" required placeholder="Сход‑развал"></label>
+      <label>Плановая дата<input name="date" type="date"></label>
+      <label>Приоритет<select name="priority"><option value="high">Срочно</option><option value="mid">Скоро</option><option value="low">Можно отложить</option></select></label>
+      <label>Статус<select name="status"><option value="plan">Запланировано</option><option value="parts">Запчасти куплены</option><option value="done">Сделано</option></select></label>
+      <label style="grid-column:span 3">Откуда<input name="source" placeholder="Рекомендация СТО от 19.07.2026"></label>
+    </div>
+    <h2 style="margin-top:20px">Работы</h2>
+    <div class="ln pw lh"><span>Название</span><span>Цена, ₽</span><span></span></div>
+    <div class="lines" id="pwLines"></div>
+    <button type="button" class="sm" id="pwAdd">+ работа</button>
+    <h2 style="margin-top:20px">Запчасти</h2>
+    <div class="ln pp lh"><span>Куплено</span><span>Артикул</span><span>Бренд</span><span>Название</span><span>Кол‑во</span><span>Цена за ед., ₽</span><span></span></div>
+    <div class="lines" id="ppLines"></div>
+    <button type="button" class="sm" id="ppAdd">+ запчасть</button>
+    <label style="margin-top:20px">Комментарий<input name="notes"></label>
+    <p class="muted" id="pCalc"></p>
+  </form></div>
+  <div class="df"><span class="muted" id="pdMsg" style="margin-right:auto"></span><button class="ghost" id="pdCancel">Отмена</button><button class="pri" id="pdSave">Сохранить</button></div>
+</dialog>
+
+<dialog id="cdlg" style="width:min(420px,92vw)">
+  <div class="db"><p id="cText" style="margin-top:0"></p><div class="row" style="justify-content:flex-end"><button class="ghost" id="cNo">Отмена</button><button class="pri" id="cYes">Удалить</button></div></div>
+</dialog>
+<dialog id="vdlg" class="viewer"><div class="dh"><span></span><button class="x ghost" id="vClose" aria-label="Закрыть">×</button></div><div class="db"><img id="vImg" alt="Фото заказ‑наряда"></div></dialog>
+<div class="note" id="note" role="status"></div>
+
+<script type="module">
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(String(v??'').replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:0};
+const rub=n=>Math.round(num(n)).toLocaleString('ru-RU')+' ₽';
+const km=n=>Math.round(num(n)).toLocaleString('ru-RU')+' км';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const dRu=s=>{const d=pd(s);return d?d.toLocaleDateString('ru-RU'):'—'};
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+const note=t=>{const n=$('#note');n.textContent=t;n.classList.add('show');clearTimeout(note.t);note.t=setTimeout(()=>n.classList.remove('show'),2600)};
+const gmsg=t=>{$('#globalMsg').innerHTML=t?'<div class="status err">'+esc(t)+'</div>':''};
+
+/* ---------- local storage (IndexedDB) ---------- */
+let D=null;
+const openDB=()=>new Promise((res,rej)=>{const r=indexedDB.open('golf-service-book',3);r.onupgradeneeded=()=>{const d=r.result;for(const s of ['visits','schedule','photos','plans','files'])if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:'id'});if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const tx=(stores,mode,fn)=>new Promise((res,rej)=>{const t=D.transaction(stores,mode);let out;const r=fn(t);t.oncomplete=()=>res(r&&'result' in r?r.result:out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)});
+const all=s=>tx(s,'readonly',t=>t.objectStore(s).getAll());
+const get=(s,k)=>tx(s,'readonly',t=>t.objectStore(s).get(k));
+const put=(s,v,k)=>tx(s,'readwrite',t=>k===undefined?t.objectStore(s).put(v):t.objectStore(s).put(v,k));
+const del=(s,k)=>tx(s,'readwrite',t=>t.objectStore(s).delete(k));
+
+let visits=[],sched=[],car={},apiKey='';
+const partSum=p=>num(p.qty||1)*num(p.price);
+const visitCalc=v=>(v.works||[]).reduce((a,w)=>a+num(w.price),0)+(v.parts||[]).reduce((a,p)=>a+partSum(p),0);
+const visitTotal=v=>num(v.total)||visitCalc(v);
+const curKm=()=>Math.max(num(car.mileage),...visits.map(v=>num(v.mileage)),0);
+
+async function reload(){
+  visits=(await all('visits')).sort((a,b)=>(num(b.mileage)-num(a.mileage))||(b.date||'').localeCompare(a.date||''));
+  sched=(await all('schedule')).sort((a,b)=>num(a.order)-num(b.order));
+  car=(await get('kv','car'))||{};
+  plans=await all('plans');
+  apiKey=(await get('kv','apiKey'))||'';
+  renderAll();
+  await loadFiles();
+}
+
+function lastFor(it){
+  const kws=String(it.kw||'').toLowerCase().split(',').map(s=>s.trim()).filter(Boolean);
+  if(!kws.length)return null;
+  for(const v of visits){
+    const txt=[...(v.works||[]).map(w=>w.name),...(v.parts||[]).map(p=>p.name+' '+(p.brand||''))].join(' | ').toLowerCase();
+    if(kws.some(k=>txt.includes(k)))return v;
+  }
+  return null;
+}
+function statusFor(it){
+  const last=lastFor(it),cur=curKm();
+  if(!last)return{last:null,st:'na',frac:0,txt:'нет данных в истории'};
+  const parts=[];let frac=0,st='ok';
+  if(num(it.km)>0&&num(last.mileage)>0){
+    const left=num(last.mileage)+num(it.km)-cur;frac=Math.max(frac,(cur-num(last.mileage))/num(it.km));
+    parts.push(left<0?'просрочено на '+km(-left):'через '+km(left));
+    if(left<0)st='over';else if(left<Math.max(1000,num(it.km)*.15))st='soon';
+  }
+  if(num(it.months)>0){
+    const d=pd(last.date);if(d){
+      const due=new Date(d);due.setMonth(due.getMonth()+num(it.months));
+      const now=new Date();const days=Math.round((due-now)/864e5);
+      frac=Math.max(frac,(now-d)/(due-d));
+      parts.push(days<0?'срок прошёл '+due.toLocaleDateString('ru-RU'):'до '+due.toLocaleDateString('ru-RU'));
+      if(days<0)st='over';else if(days<31&&st==='ok')st='soon';
+    }
+  }
+  return{last,st,frac:Math.min(1,Math.max(0,frac)),txt:parts.join(' или ')||'интервал не задан'};
+}
+
+/* ---------- render ---------- */
+const urls=new Map();
+async function photoURL(id){if(urls.has(id))return urls.get(id);const r=await get('photos',id);if(!r)return'';const u=URL.createObjectURL(r.blob);urls.set(id,u);return u}
+async function hydrate(root){for(const i of root.querySelectorAll('img[data-pid]')){const u=await photoURL(i.dataset.pid);if(u)i.src=u}}
+
+function renderOdo(){
+  const s=String(Math.round(curKm())).padStart(6,'0');
+  $('#odo').innerHTML=[...s].map(d=>'<span>'+d+'</span>').join('')+'<span class="u">км</span>';
+  $('#carTitle').textContent=car.model||'Volkswagen Golf GTI';
+  $('#carSub').textContent=[car.year,car.engine,car.plate].filter(Boolean).join(' · ')||'Укажите машину во вкладке «Машина»';
+}
+function renderGauges(){
+  const el=$('#gauges');
+  if(!sched.length){el.innerHTML='<p class="gempty">Регламент пуст. Откройте вкладку «Регламент» и нажмите «Заполнить типовым регламентом».</p>';return}
+  const rows=sched.map(it=>({it,s:statusFor(it)})).filter(r=>r.s.last).sort((a,b)=>b.s.frac-a.s.frac).slice(0,5);
+  if(!rows.length){el.innerHTML='<p class="gempty">Как только в истории появятся замены из регламента, здесь будет видно, сколько осталось до следующей.</p>';return}
+  el.innerHTML=rows.map(r=>'<div class="g '+r.s.st+'"><b>'+esc(r.it.name)+'</b><em>'+esc(r.s.txt)+'</em><div class="bar"><i style="width:'+Math.round(r.s.frac*100)+'%"></i></div></div>').join('');
+}
+function renderStats(){
+  const y=String(new Date().getFullYear());
+  const allS=visits.reduce((a,v)=>a+visitTotal(v),0),yr=visits.filter(v=>(v.date||'').startsWith(y)).reduce((a,v)=>a+visitTotal(v),0);
+  const pc=visits.reduce((a,v)=>a+(v.parts||[]).length,0);
+  const kms=visits.map(v=>num(v.mileage)).filter(Boolean);const span=kms.length>1?Math.max(...kms)-Math.min(...kms):0;
+  $('#stats').innerHTML=[[rub(allS),'потрачено за всё время'],[rub(yr),'за '+y+' год'],[rub(planOpen().reduce((a,p)=>a+planWorks(p)+planParts(p),0)),'запланировано ремонтов'],[visits.length,'визитов в сервис'],[pc,'позиций запчастей'],[span?(Math.round(allS/span*100)/100).toLocaleString('ru-RU')+' ₽':'—','обслуживание на 1 км']].map(s=>'<div class="stat"><b>'+esc(s[0])+'</b><span>'+esc(s[1])+'</span></div>').join('');
+}
+function renderHist(){
+  const el=$('#histOut');
+  if(!visits.length){el.innerHTML='<div class="empty"><b>Пока нет ни одного визита.</b><br>Нажмите «Загрузить заказ‑наряд» и сфотографируйте документ или внесите визит вручную.</div>';return}
+  el.innerHTML=visits.map(v=>{
+    const d=pd(v.date);
+    return '<article class="visit"><div class="stamp">'+(d?esc(String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0'))+'<small>'+d.getFullYear()+'</small>':num(v.mileage)?esc((Math.round(num(v.mileage)/100)/10).toLocaleString('ru-RU'))+'<small>тыс. км</small>':'—')+'</div><div>'+
+    '<div class="vhead"><h3>'+esc(v.shop||'Сервис')+(v.orderNo?' · № '+esc(v.orderNo):'')+'</h3><span class="vsum">'+rub(visitTotal(v))+'</span></div>'+
+    '<div class="meta">'+(v.date?dRu(v.date)+(num(v.mileage)?' · ':''):'')+(num(v.mileage)?km(v.mileage):'')+(v.notes?' · '+esc(v.notes):'')+'</div>'+
+    ((v.works||[]).length?'<div class="ilist"><div class="ilh">Работы</div>'+v.works.map(w=>workItem(w)).join('')+'</div>':'')+
+    ((v.parts||[]).length?'<div class="ilist"><div class="ilh">Запчасти</div>'+v.parts.map(x=>partItem(x)).join('')+'</div>':'')+
+    ((v.photos||[]).length?'<div class="thumbs">'+v.photos.map(id=>'<button type="button" data-view="'+esc(id)+'" aria-label="Открыть фото"><img data-pid="'+esc(id)+'" alt=""></button>').join('')+'</div>':'')+
+    '<div class="vacts"><button class="sm" data-edit="'+esc(v.id)+'">Изменить</button><button class="sm ghost" data-del="'+esc(v.id)+'">Удалить</button></div></div></article>';
+  }).join('');
+  hydrate(el);
+}
+function renderParts(){
+  const q=$('#q').value.trim().toLowerCase().replace(/[\s-]/g,'');
+  const rows=[];for(const v of visits)for(const p of v.parts||[])rows.push({v,p});
+  const f=q?rows.filter(r=>[r.p.article,r.p.name,r.p.brand].join(' ').toLowerCase().replace(/[\s-]/g,'').includes(q)):rows;
+  if(!rows.length){$('#partsOut').innerHTML='<div class="empty">Запчасти появятся здесь после первого заказ‑наряда.</div>';return}
+  if(!f.length){$('#partsOut').innerHTML='<div class="empty">Ничего не найдено.</div>';return}
+  $('#partsOut').innerHTML='<p class="muted">Найдено позиций: '+f.length+'. Нажмите на артикул, чтобы скопировать.</p><div class="ilist">'+f.map(r=>partItem(r.p,{links:true,last:'Замена: '+dRu(r.v.date)+(num(r.v.mileage)?' · '+km(r.v.mileage):'')+(r.v.shop?' · '+r.v.shop:'')})).join('')+'</div>';
+}
+function renderSch(){queueMicrotask(()=>renderBadges());
+  const el=$('#schOut');
+  if(!sched.length){el.innerHTML='<div class="empty">Регламент пуст. Добавьте позиции или заполните типовым регламентом и поправьте интервалы под свою машину.</div>';return}
+  el.innerHTML='<table class="stack sch"><thead><tr><th>Позиция</th><th>Каждые, км</th><th>Каждые, мес.</th><th>Ключевые слова (через запятую)</th><th>Последняя замена</th><th>Статус</th><th></th></tr></thead><tbody>'+
+  sched.map(it=>{const s=statusFor(it);return '<tr data-id="'+esc(it.id)+'"><td><input data-f="name" value="'+esc(it.name)+'"></td><td><input data-f="km" type="number" inputmode="numeric" value="'+esc(it.km||'')+'"></td><td><input data-f="months" type="number" inputmode="numeric" value="'+esc(it.months||'')+'"></td><td><input data-f="kw" value="'+esc(it.kw)+'"></td><td>'+(s.last?dRu(s.last.date)+(num(s.last.mileage)?'<br><span class="muted">'+km(s.last.mileage)+'</span>':''):'<span class="muted">—</span>')+'</td><td><span class="pill '+s.st+'">'+esc(s.st==='na'?'нет данных':s.st==='over'?'пора':s.st==='soon'?'скоро':'в норме')+'</span><br><span class="muted">'+esc(s.last?s.txt:'')+'</span></td><td><button class="x ghost" data-sdel="'+esc(it.id)+'" aria-label="Удалить позицию">×</button></td></tr>'}).join('')+'</tbody></table>';
+}
+const CARF=[
+ ['Основное',[['model','Марка и модель','Volkswagen Golf GTI (Mk5)'],['year','Год выпуска','2006','numeric'],['color','Цвет / код краски','Tornado Red, LY3D'],['body','Кузов, комплектация','3‑дверный хэтчбек'],['bought','Дата покупки','','date'],['boughtKm','Пробег при покупке, км','','numeric']]],
+ ['Документы',[['vin','VIN','WVWZZZ1KZ6W000000','vin'],['plate','Госномер','А000АА 777'],['sts','СТС (номер)',''],['pts','ПТС / ЭПТС (номер)',''],['osago','ОСАГО: полис, страховая',''],['osagoTo','ОСАГО действует до','','date'],['kasko','КАСКО',''],['diagTo','Диагностическая карта до','','date']]],
+ ['Агрегаты и электроника',[['engine','Двигатель','2.0 TFSI, 200 л.с.'],['engineCode','Код двигателя','AXX / BWA'],['engineNo','Номер двигателя',''],['gearbox','КПП','DSG 02E / МКПП 02Q'],['gearboxCode','Код КПП',''],['turbo','Турбина','K04‑064'],['ecu','ЭБУ: номер блока','1K0907115…'],['ecuSw','ЭБУ: версия ПО / прошивка','Stage 2, …'],['keyCode','Код магнитолы / ключи','']]],
+ ['Колёса и жидкости',[['tires','Шины (размер, модель)','225/40 R18'],['wheels','Диски (разболтовка, вылет)','5×112, ET49, ЦО 57,1'],['oil','Моторное масло и объём','5W‑30 VW 504.00, 4,6 л'],['gearOil','Масло КПП / DSG',''],['coolant','Охлаждающая жидкость','G12++'],['brakeFluid','Тормозная жидкость','DOT 4'],['plugs','Свечи / катушки','']]],
+];
+const CARK=[...CARF.flatMap(g=>g[1].map(f=>f[0])),'notes'];
+function carFormHtml(){return CARF.map(([t,fs])=>'<fieldset class="cbox"><legend>'+t+'</legend><div class="cgrid">'+fs.map(([k,l,ph,ty])=>'<label>'+l+'<input name="'+k+'"'+(ty==='date'?' type="date"':'')+(ty==='numeric'?' inputmode="numeric"':'')+(ty==='vin'?' autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="17" class="mono"':'')+(ph?' placeholder="'+esc(ph)+'"':'')+'></label>').join('')+'</div></fieldset>').join('')+
+ '<fieldset class="cbox"><legend>Заметки</legend><textarea name="notes" rows="3" placeholder="Особенности, доработки, коды, контакты сервиса"></textarea></fieldset><div class="row"><button class="pri" type="submit">Сохранить данные машины</button></div>'}
+const VINY='ABCDEFGHJKLMNPRSTVWXY123456789';
+function vinInfo(v){v=(v||'').toUpperCase();if(!v)return '';if(v.length!==17)return '<span class="cw">VIN должен быть 17 символов, сейчас '+v.length+'</span>';if(/[IOQ]/.test(v))return '<span class="cw">В VIN не бывает букв I, O, Q</span>';
+ const i=VINY.indexOf(v[9]);const y=i<0?'':(i<21?(2010+i>new Date().getFullYear()+1?1980+i:2010+i):2001+i-21);const w={'WVW':'Volkswagen, Германия','WVG':'Volkswagen (SUV)','WAU':'Audi','TMB':'Škoda','VSS':'SEAT'}[v.slice(0,3)]||v.slice(0,3);
+ return [w,v.slice(6,8)==='1K'?'платформа 1K (Golf 5)':'',y?'модельный год '+y:'',(v[10]?'завод '+v[10]:'')].filter(Boolean).join(' · ')}
+function dleft(d){if(!d)return null;return Math.round((new Date(d+'T00:00')-new Date(today()+'T00:00'))/864e5)}
+function due(lbl,d){const n=dleft(d);if(n===null)return '';const c=n<0?'bad':n<=30?'warn':'ok';return '<span class="due '+c+'">'+lbl+': '+dRu(d)+(n<0?' — просрочено':n<=30?' — осталось '+n+' дн.':'')+'</span>'}
+function renderCar(){const f=$('#carForm');if(!f.dataset.built){f.innerHTML=carFormHtml();f.dataset.built=1;f.vin.oninput=()=>{f.vin.value=f.vin.value.toUpperCase().replace(/\s/g,'');$('#vinI').innerHTML=vinInfo(f.vin.value)}}
+ for(const k of CARK)if(f[k])f[k].value=car[k]||'';
+ const v=(car.vin||'').toUpperCase();
+ $('#carCard').innerHTML='<div class="ccard"><div class="cc-t">'+esc(car.model||'Volkswagen Golf GTI')+'</div><div class="cc-s">'+esc([car.year,car.color,car.engine].filter(Boolean).join(' · '))+'</div>'+
+  '<div class="cc-row"><div><div class="cc-l">VIN</div>'+(v?'<button type="button" class="vinchip" data-copy="'+esc(v)+'" title="Скопировать">'+esc(v)+'</button>':'<span class="muted">не указан</span>')+'<div class="cc-i" id="vinI">'+vinInfo(v)+'</div></div>'+
+  '<div><div class="cc-l">Госномер</div><div class="plate">'+(car.plate?esc(car.plate):'—')+'</div></div><div><div class="cc-l">Пробег</div><div class="cc-km">'+km(curKm())+'</div></div></div>'+
+  '<div class="cc-due">'+due('ОСАГО',car.osagoTo)+due('Диагн. карта',car.diagTo)+'</div></div>';
+ const warn=[car.osagoTo,car.diagTo].some(d=>{const n=dleft(d);return n!==null&&n<=30});const tb=$('#tb-car');if(tb){tb.textContent=warn?'!':'';tb.classList.toggle('hot',warn)}
+}
+$('#carCard').addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copy);note('VIN скопирован')}catch{note(b.dataset.copy)}});
+function renderSet(){$('#keyState').textContent=apiKey?'Ключ сохранён: '+apiKey.slice(0,10)+'…'+apiKey.slice(-4):'Ключ не задан: распознавание выключено.';$('#apiKey').value=''}
+
+function renderBadges(){
+  const set=(k,v,hot)=>{const b=$('#tb-'+k);if(!b)return;b.textContent=v||'';b.classList.toggle('hot',!!hot)};
+  set('hist',visits.length);
+  const op=planOpen();set('plan',op.length,op.some(p=>p.priority==='high'));
+  let left=0;for(const p of op)for(const x of p.parts||[])if(!x.bought)left++;set('buy',left);
+  const over=sched.filter(it=>statusFor(it).st==='over').length;set('sch',over,true);
+}
+
+function renderMoney(){
+  const spent=visits.reduce((a,v)=>a+visitTotal(v),0),plan=planOpen().reduce((a,p)=>a+planWorks(p)+planParts(p),0),all=spent+plan;
+  $('#mSum').textContent=rub(spent);
+  const y=String(new Date().getFullYear()),yr=visits.filter(v=>(v.date||'').startsWith(y)).reduce((a,v)=>a+visitTotal(v),0);
+  $('#mSub').innerHTML='уже вложено в GTI'+(plan?' · и ещё <b>'+rub(plan)+'</b> ждут в плане — итого <b>'+rub(all)+'</b>':'');
+  const cmp=[[5500,'полных баков АИ‑100 (55 л)','⛽'],[25000,'месяцев ипотеки на гараж мечты','🏠'],[180000,'поездок на море','🏖️']];
+  $('#mCmp').innerHTML=all?'<span class="m-l">Это примерно</span>'+cmp.map(c=>{const n=all/c[0];return n>=1?'<span class="m-c">'+c[2]+' <b>'+(n>=10?Math.round(n):Math.round(n*10)/10).toLocaleString('ru-RU')+'</b> '+c[1]+'</span>':''}).join(''):'<span class="m-l">Пока ни рубля — подозрительно.</span>';
+}
+function setMoney(open){$('#money').hidden=!open;$('#moneyBtn').setAttribute('aria-expanded',open);$('#moneyBtn').textContent=open?'🙈 Спрятать «Налог на удовольствие»':'💸 Открыть «Налог на удовольствие»';if(open){renderMoney();$('#money').classList.remove('boom');void $('#money').offsetWidth;$('#money').classList.add('boom');$('#money').scrollIntoView({behavior:'smooth',block:'start'})}}
+document.getElementById('moneyBtn').onclick=()=>setMoney($('#money').hidden);
+document.getElementById('moneyClose').onclick=()=>setMoney(false);
+function renderAll(){renderOdo();renderGauges();renderStats();renderHist();renderParts();renderSch();renderPlans();renderBuy();renderCar();renderSet();renderBadges();if(!$('#money').hidden)renderMoney()}
+
+/* ---------- tabs, confirm, viewer ---------- */
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));for(const s of ['hist','plan','buy','parts','sch','car','fw','set'])$('#'+s).hidden=s!==b.dataset.t});
+$('#q').oninput=renderParts;
+function ask(text,yes='Удалить'){return new Promise(r=>{$('#cText').textContent=text;$('#cYes').textContent=yes;const d=$('#cdlg');let done=false;const fin=v=>{if(!done){done=true;r(v)}};$('#cYes').onclick=()=>{fin(true);d.close()};$('#cNo').onclick=()=>{fin(false);d.close()};d.onclose=()=>fin(false);d.showModal()})}
+$('#vClose').onclick=()=>$('#vdlg').close();
+
+/* ---------- visit editor ---------- */
+let editing=null,newFiles=[],keepPhotos=[];
+function lineW(w={}){const d=document.createElement('div');d.className='ln w';d.innerHTML='<input class="wide" data-f="name" placeholder="Замена масла ДВС" value="'+esc(w.name)+'"><input data-f="hours" type="number" step="0.01" placeholder="н/ч" value="'+esc(w.hours??'')+'"><input data-f="price" type="number" step="0.01" placeholder="₽" value="'+esc(w.price??'')+'"><button type="button" class="x ghost" aria-label="Удалить строку">×</button>';return d}
+function lineP(p={}){const d=document.createElement('div');d.className='ln p';d.innerHTML='<input data-f="article" placeholder="Артикул" value="'+esc(p.article)+'"><input data-f="brand" placeholder="Бренд" value="'+esc(p.brand)+'"><input class="wide" data-f="name" placeholder="Название" value="'+esc(p.name)+'"><input data-f="qty" type="number" step="0.01" placeholder="1" value="'+esc(p.qty??1)+'"><input data-f="price" type="number" step="0.01" placeholder="₽ за ед." value="'+esc(p.price??'')+'"><button type="button" class="x ghost" aria-label="Удалить строку">×</button>';return d}
+const readLines=(box,fields)=>[...box.children].map(r=>{const o={};for(const f of fields){const v=r.querySelector('[data-f='+f+']').value.trim();o[f]=['hours','price','qty'].includes(f)?(v===''?(f==='qty'?1:0):num(v)):v}return o}).filter(o=>fields.some(f=>f!=='qty'&&o[f]!==''&&o[f]!==0));
+function calcShow(){const v={works:readLines($('#wLines'),['name','hours','price']),parts:readLines($('#pLines'),['article','brand','name','qty','price'])};$('#calcSum').textContent='Сумма по строкам: '+rub(visitCalc(v))}
+function fillForm(v){const f=$('#vform');f.date.value=v.date||today();f.mileage.value=v.mileage||'';f.shop.value=v.shop||'';f.orderNo.value=v.orderNo||'';f.total.value=v.total||'';f.notes.value=v.notes||'';
+  $('#wLines').replaceChildren(...(v.works||[]).map(lineW));$('#pLines').replaceChildren(...(v.parts||[]).map(lineP));
+  if(!(v.works||[]).length)$('#wLines').append(lineW());if(!(v.parts||[]).length)$('#pLines').append(lineP());calcShow()}
+function thumbsUp(){const t=$('#upThumbs');t.innerHTML='';for(const id of keepPhotos){const i=document.createElement('img');i.dataset.pid=id;i.alt='';t.append(i)}for(const f of newFiles){const i=document.createElement('img');i.src=URL.createObjectURL(f);i.alt='';t.append(i)}hydrate(t)}
+let fromPlan=null;
+function openEditor(v,withUpload,pre){editing=v||null;fromPlan=pre?.planId||null;newFiles=[];keepPhotos=[...(v?.photos||[])];$('#dlgTitle').textContent=v?'Изменить визит':withUpload?'Новый заказ‑наряд':'Новый визит';
+  $('#upStep').hidden=!withUpload&&!v;$('#recStatus').innerHTML='';$('#dlgMsg').textContent='';
+  const formFirst=!withUpload||!!v;$('#vform').hidden=!formFirst;$('#dlgSave').hidden=!formFirst;
+  thumbsUp();fillForm(v||pre||{mileage:curKm()||''});if(pre)$('#dlgTitle').textContent='Выполнено: '+pre.title;$('#dlg').showModal()}
+const showForm=()=>{$('#vform').hidden=false;$('#dlgSave').hidden=false};
+const status=(t,err)=>{$('#recStatus').innerHTML='<div class="status'+(err?' err':'')+'">'+esc(t)+'</div>'};
+$('#dlgClose').onclick=$('#dlgCancel').onclick=()=>$('#dlg').close();
+$('#addW').onclick=()=>$('#wLines').append(lineW());$('#addP').onclick=()=>$('#pLines').append(lineP());
+$('#vform').addEventListener('click',e=>{if(e.target.matches('.ln button')){e.target.parentElement.remove();calcShow()}});
+$('#vform').addEventListener('input',calcShow);
+$('#btnManual').onclick=()=>openEditor(null,false);
+$('#btnUpload').onclick=()=>openEditor(null,true);
+$('#drop').onclick=()=>$('#file').click();$('#drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#file').click()}};
+$('#drop').ondragover=e=>{e.preventDefault();$('#drop').classList.add('on')};$('#drop').ondragleave=()=>$('#drop').classList.remove('on');
+$('#drop').ondrop=e=>{e.preventDefault();$('#drop').classList.remove('on');addFiles(e.dataTransfer.files)};
+$('#file').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+
+async function shrink(f,max=1800){const b=await createImageBitmap(f);const k=Math.min(1,max/Math.max(b.width,b.height));const c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return await new Promise((r,j)=>c.toBlob(x=>x?r(x):j(new Error('encode')),'image/jpeg',.85))}
+async function addFiles(list){
+  const fs=[...list].filter(f=>/^image\//.test(f.type)||/\.(heic|heif)$/i.test(f.name));
+  if(!fs.length)return;
+  let bad=0;for(const f of fs){try{newFiles.push(await shrink(f))}catch{bad++}}
+  thumbsUp();
+  if(bad)status('Не удалось открыть '+bad+' фото. Выберите JPG или PNG.',true);
+  if(!newFiles.length)return;
+  if(!$('#vform').hidden){status('Фото добавлены к визиту.');return}
+  recognize();
+}
+const b64=blob=>new Promise((r,j)=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]);fr.onerror=()=>j(fr.error);fr.readAsDataURL(blob)});
+
+/* ---------- recognition via Claude API ---------- */
+const PROMPT=`На фото — страницы одного заказ-наряда (или чека, перечня запчастей) автосервиса, обычно на русском языке, для автомобиля BMW.
+Извлеки данные строго по схеме ответа.
+Правила:
+- works — работы и услуги; price — итоговая сумма строки с учётом скидки; hours — нормочасы (0, если не указаны).
+- parts — запчасти и материалы (масло и жидкости тоже); price — цена за ЕДИНИЦУ с учётом скидки; qty — количество (литры для масла).
+- article — артикул/каталожный номер ровно как напечатан, без пробелов внутри; если его нет — "".
+- brand — производитель, если указан, иначе "".
+- date — дата документа в формате YYYY-MM-DD, "" если не видна.
+- mileage — пробег в км, 0 если не указан; total — итог к оплате, 0 если не указан.
+- notes — рекомендации мастера, если есть, иначе "".
+Не выдумывай данные, которых нет на фото.`;
+const S=(t)=>({type:t});
+const SCHEMA={type:'object',additionalProperties:false,required:['date','mileage','shop','orderNo','works','parts','total','notes'],properties:{
+  date:S('string'),mileage:S('number'),shop:S('string'),orderNo:S('string'),total:S('number'),notes:S('string'),
+  works:{type:'array',items:{type:'object',additionalProperties:false,required:['name','hours','price'],properties:{name:S('string'),hours:S('number'),price:S('number')}}},
+  parts:{type:'array',items:{type:'object',additionalProperties:false,required:['article','brand','name','qty','price'],properties:{article:S('string'),brand:S('string'),name:S('string'),qty:S('number'),price:S('number')}}}}};
+let Anthropic=null;
+async function recognize(){
+  if(!apiKey){status('Ключ Claude API не задан (вкладка «Настройки»), поэтому заполните данные вручную. Фото сохранятся вместе с визитом.');showForm();return}
+  if(!navigator.onLine){status('Нет интернета. Заполните вручную или повторите позже.',true);showForm();return}
+  const imgs=newFiles.slice(0,8);
+  status('Распознаю заказ‑наряд… обычно 20–60 секунд.');
+  try{
+    if(!Anthropic)Anthropic=(await import('https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.10.0/+esm')).default;
+    const client=new Anthropic({apiKey,dangerouslyAllowBrowser:true});
+    const content=[];for(const b of imgs)content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:await b64(await shrink(b,1568))}});
+    content.push({type:'text',text:PROMPT});
+    const resp=await client.beta.messages.create({
+      model:'claude-opus-5-5',max_tokens:16000,
+      betas:['server-side-fallback-2026-07-01'],fallbacks:'default',
+      output_config:{effort:'medium',format:{type:'json_schema',schema:SCHEMA}},
+      messages:[{role:'user',content}]});
+    if(resp.stop_reason==='refusal')throw{ui:'Документ не удалось распознать. Заполните вручную.'};
+    if(resp.stop_reason==='max_tokens')throw{ui:'Документ слишком длинный. Загрузите меньше страниц за раз.'};
+    const txt=resp.content.filter(b=>b.type==='text').map(b=>b.text).join('');
+    const r=JSON.parse(txt);
+    const v={date:/^\d{4}-\d{2}-\d{2}$/.test(r.date||'')?r.date:today(),mileage:num(r.mileage)||'',shop:String(r.shop||''),orderNo:String(r.orderNo||''),total:num(r.total)||'',notes:String(r.notes||''),
+      works:(Array.isArray(r.works)?r.works:[]).map(w=>({name:String(w.name||''),hours:num(w.hours)||'',price:num(w.price)||''})),
+      parts:(Array.isArray(r.parts)?r.parts:[]).map(p=>({article:String(p.article||'').replace(/\s+/g,''),brand:String(p.brand||''),name:String(p.name||''),qty:num(p.qty)||1,price:num(p.price)||''}))};
+    fillForm(v);showForm();
+    const diff=num(v.total)&&Math.abs(visitCalc(v)-num(v.total))>1;
+    status('Готово: работ — '+v.works.length+', запчастей — '+v.parts.length+'. Проверьте артикулы и суммы, затем сохраните.'+(diff?' Внимание: сумма строк не совпадает с итогом документа.':'')+(newFiles.length>imgs.length?' Распознаны первые '+imgs.length+' фото.':''));
+  }catch(e){
+    let m=e?.ui;
+    if(!m&&Anthropic&&e instanceof Anthropic.AuthenticationError)m='Ключ API не подошёл. Проверьте его на вкладке «Настройки».';
+    else if(!m&&Anthropic&&e instanceof Anthropic.RateLimitError)m='Слишком много запросов. Подождите минуту и попробуйте снова.';
+    else if(!m&&Anthropic&&e instanceof Anthropic.BadRequestError)m=/credit/i.test(e.message)?'На счёте Claude API закончились средства. Пополните баланс в console.anthropic.com.':'Запрос отклонён: '+e.message;
+    else if(!m&&Anthropic&&e instanceof Anthropic.APIConnectionError)m='Нет связи с сервером распознавания. Проверьте интернет.';
+    else if(!m&&e instanceof SyntaxError)m='Не удалось разобрать ответ. Попробуйте ещё раз или заполните вручную.';
+    status(m||'Ошибка распознавания. Попробуйте ещё раз или заполните вручную.',true);showForm();
+  }
+}
+
+$('#dlgSave').onclick=async()=>{
+  const f=$('#vform');if(!f.date.value){f.date.focus();return}
+  const btn=$('#dlgSave');btn.disabled=true;$('#dlgMsg').textContent='Сохраняю…';
+  try{
+    const photos=[...keepPhotos];
+    for(const b of newFiles){const id=uid();await put('photos',{id,blob:b});photos.push(id)}
+    const v={id:editing?.id||uid(),date:f.date.value,mileage:num(f.mileage.value)||0,shop:f.shop.value.trim(),orderNo:f.orderNo.value.trim(),total:num(f.total.value)||0,notes:f.notes.value.trim(),
+      works:readLines($('#wLines'),['name','hours','price']),parts:readLines($('#pLines'),['article','brand','name','qty','price']),photos,updatedAt:Date.now()};
+    await put('visits',v);
+    if(v.mileage>num(car.mileage))await put('kv',{...car,mileage:v.mileage},'car');
+    if(fromPlan){const p=plans.find(x=>x.id===fromPlan);if(p)await put('plans',{...p,status:'done',doneDate:v.date,visitId:v.id});fromPlan=null}
+    $('#dlg').close();await reload();note('Визит сохранён');
+  }catch(e){$('#dlgMsg').textContent=e?.name==='QuotaExceededError'?'Память браузера заполнена. Удалите старые фото или освободите место.':'Не удалось сохранить.'}
+  finally{btn.disabled=false}
+};
+
+$('#hist').addEventListener('click',async e=>{
+  const ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-del]'),vw=e.target.closest('[data-view]');
+  if(vw){$('#vImg').src=await photoURL(vw.dataset.view);$('#vdlg').showModal();return}
+  if(ed)openEditor(visits.find(v=>v.id===ed.dataset.edit),false);
+  if(dl){const v=visits.find(x=>x.id===dl.dataset.del);if(v&&await ask('Удалить визит от '+dRu(v.date)+' вместе с фото?')){for(const id of v.photos||[])await del('photos',id);await del('visits',v.id);await reload();note('Удалено')}}
+});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b||!b.dataset.copy)return;e.preventDefault();try{await navigator.clipboard.writeText(b.dataset.copy);note('Артикул скопирован')}catch{note(b.dataset.copy)}});
+
+
+/* ---------- planned repairs ---------- */
+let plans=[],hideBought=false;
+const PR={high:'Срочно',mid:'Скоро',low:'Можно отложить'},ST={plan:'Запланировано',parts:'Запчасти куплены',done:'Сделано'};
+const planWorks=p=>(p.works||[]).reduce((a,w)=>a+num(w.price),0);
+const planParts=p=>(p.parts||[]).reduce((a,x)=>a+partSum(x),0);
+const planOpen=()=>plans.filter(p=>p.status!=='done');
+const PO={high:0,mid:1,low:2};
+const sortPlans=a=>[...a].sort((x,y)=>(PO[x.priority]??1)-(PO[y.priority]??1)||(x.date||'9999').localeCompare(y.date||'9999')||String(x.title).localeCompare(String(y.title)));
+const PCAT=[
+ [/масл|жидк|антифриз|охлажд|atf|lifeguard/i,'light-dark(#c26a00,#ffad42)','<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>'],
+ [/фильтр/i,'light-dark(#0f8b8d,#3fc9cb)','<path d="M3 4h18l-7 8v6l-4 2v-8z"/>'],
+ [/тормоз|колодк|диск/i,'light-dark(#d6271d,#ff6b5e)','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>'],
+ [/проклад|кольц|уплотн|сальник/i,'light-dark(#7046c9,#a585f0)','<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/>'],
+ [/аморт|опор|сайлент|стабил|тяг|рычаг|пыльник|отбойник|пружин|подвес|рейк|развал|шрус/i,'light-dark(#1c69d4,#5b9cf0)','<path d="M12 2v3M12 19v3M8 5h8M8 19h8"/><path d="m8 7 8 2-8 2 8 2-8 2 8 2"/>'],
+ [/свеч|датчик|аккум|ламп|генерат|стартер/i,'light-dark(#b8327e,#f07ab8)','<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'],
+ [/мойк|мыть|очистк|чистк/i,'light-dark(#0275b3,#4cb8f0)','<path d="M7 15a4 4 0 1 1 1-7.9A5 5 0 0 1 17.6 8 3.5 3.5 0 1 1 17 15z"/><path d="m8 18-1 3M12 18l-1 3M16 18l-1 3"/>'],
+ [/диагност|провер|осмотр|отзыв|замер/i,'light-dark(#475569,#a3aec0)','<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>'],
+];
+const ICW=['','light-dark(#5b6270,#a3a9b5)','<path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>'];
+const ICP=['','light-dark(#64748b,#a3aec0)','<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>'];
+const pcat=(n,w)=>PCAT.find(c=>c[0].test(n||''))||(w?ICW:ICP);
+const itHead=(n,w,cl='')=>{const c=pcat(n,w);return '<div class="it'+cl+'" style="--ic:'+c[1]+'"><span class="it-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+c[2]+'</svg></span>'};
+const STOPW=/^(замен|ремон|сняти|устан|прове|работ|компл|предв|разра)/;
+const stemsOf=t=>String(t||'').toLowerCase().replace(/ё/g,'е').split(/[^a-zа-я0-9]+/).filter(w=>w.length>=4&&!/\d/.test(w)&&!STOPW.test(w)).map(w=>w.slice(0,5));
+const nArt=a=>String(a||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function lastOf(name,art){
+  const st=stemsOf(name),na=nArt(art);if(!st.length&&na.length<5)return '';
+  for(const v of [...visits].sort((a,b)=>(num(b.mileage)-num(a.mileage))||(b.date||'').localeCompare(a.date||'')))for(const x of [...(v.parts||[]),...(v.works||[])]){
+    if(na.length>=5&&nArt(x.article)===na)return 'Последняя замена: '+dRu(v.date)+(num(v.mileage)?' · '+km(v.mileage):'');
+    if(st.length){const t=String(x.name||'').toLowerCase().replace(/ё/g,'е');if(st.every(w=>t.includes(w)))return 'Последняя замена: '+dRu(v.date)+(num(v.mileage)?' · '+km(v.mileage):'')}
+  }
+  if(st.length>1)for(const v of [...visits].sort((a,b)=>(num(b.mileage)-num(a.mileage))||(b.date||'').localeCompare(a.date||''))){const t=[...(v.parts||[]),...(v.works||[])].map(x=>x.name||'').join(' | ').toLowerCase().replace(/ё/g,'е');if(st.every(w=>t.includes(w)))return 'Последняя замена: '+dRu(v.date)+(num(v.mileage)?' · '+km(v.mileage):'')}
+  return '';
+}
+const itLast=l=>l===undefined?'':'<div class="it-l'+(l?'':' nw')+'">'+esc(l||'В истории замен нет')+'</div>';
+const CAR_Q='VW Golf 5 GTI 2.0 TFSI';
+function shopLinks(x){
+  const a=String(x.article||'').replace(/\s+/g,'');
+  if(!a)return '<div class="it-s"><a href="https://yandex.ru/search/?text='+encodeURIComponent((x.name||'')+' '+CAR_Q+' артикул')+'" target="_blank" rel="noopener">Найти артикул ↗</a></div>';
+  const e=encodeURIComponent(a);
+  const q=encodeURIComponent(a+(x.brand?' '+String(x.brand).split('/')[0].trim():''));
+  return '<div class="it-s"><span>Купить:</span><a href="https://www.exist.ru/Price/?pcode='+e+'" target="_blank" rel="noopener">Exist ↗</a><a href="https://www.ozon.ru/search/?text='+q+'" target="_blank" rel="noopener">Ozon ↗</a><a href="https://market.yandex.ru/search?text='+q+'" target="_blank" rel="noopener">Я.Маркет ↗</a><a href="https://yandex.ru/search/?text='+q+'+купить" target="_blank" rel="noopener">Яндекс ↗</a></div>';
+}
+function partItem(x,o={}){
+  const q=num(x.qty)||1,pr=num(x.price);
+  return itHead(x.name,false,x.bought&&o.check?' got':'')+'<div class="it-b"><div class="it-n">'+esc(x.name||'Запчасть')+'</div>'+
+  '<div class="it-a">'+(x.article?'<button type="button" data-copy="'+esc(x.article)+'" title="Скопировать артикул">'+esc(x.article)+'</button>':'<span>без артикула</span>')+(x.brand?'<span>'+esc(x.brand)+'</span>':'')+'</div>'+
+  '<div class="it-p">'+(pr?esc(q)+' × '+rub(pr)+' = <b>'+rub(partSum(x))+'</b>':esc(q)+' шт. · <span class="muted">цена не указана</span>')+'</div>'+(o.links?shopLinks(x):'')+itLast(o.last)+'</div>'+(o.check||'')+'</div>';
+}
+function workItem(w,o={}){
+  return itHead(w.name,true)+'<div class="it-b"><div class="it-n">'+esc(w.name||'Работа')+'</div>'+
+  '<div class="it-p">'+(num(w.price)?'Работа: <b>'+rub(w.price)+'</b>':'<span class="muted">цена не указана</span>')+(num(w.hours)?' · '+esc(w.hours)+' н/ч':'')+'</div>'+itLast(o.last)+'</div></div>';
+}
+function planCard(p){
+  const tot=planWorks(p)+planParts(p),done=p.status==='done';
+  const late=!done&&p.date&&p.date<today();
+  return '<article class="plan '+(done?'done':esc(PR[p.priority]?p.priority:'mid'))+'">'+
+  '<div class="vhead"><h3>'+esc(p.title)+'</h3><span class="vsum">'+(tot?rub(tot):'<span class="muted">цена не указана</span>')+'</span></div>'+
+  '<div class="tags">'+(done?'':'<span class="tag '+esc(p.priority)+'">'+esc(PR[p.priority]||'Скоро')+'</span>')+'<span class="tag">'+esc(ST[p.status]||ST.plan)+'</span>'+
+  (p.date?'<span class="tag'+(late?' late':'')+'">'+(done?'сделано ':late?'просрочено: ':'план: ')+dRu(done&&p.doneDate?p.doneDate:p.date)+'</span>':(done?'':'<span class="tag">дата не назначена</span>'))+'</div>'+
+  (p.source?'<div class="meta">'+esc(p.source)+'</div>':'')+
+  ((p.works||[]).length?'<div class="ilist"><div class="ilh">Работы</div>'+p.works.map(w=>workItem(w,{last:done?undefined:lastOf(w.name)})).join('')+'</div>':'')+
+  ((p.parts||[]).length?'<div class="ilist"><div class="ilh">Запчасти</div>'+p.parts.map((x,i)=>partItem(x,{links:!done,last:done?undefined:lastOf(x.name,x.article),check:'<input type="checkbox" class="chk" data-pbuy="'+esc(p.id)+'" data-i="'+i+'"'+(x.bought?' checked':'')+(done?' disabled':'')+' aria-label="Куплено">'})).join('')+'</div>':'')+
+  (p.notes?'<p class="muted" style="margin:10px 0 0">'+esc(p.notes)+'</p>':'')+
+  '<div class="vacts">'+(done?'':'<button class="sm pri" data-pdone="'+esc(p.id)+'">Сделано → в историю</button>')+'<button class="sm" data-pedit="'+esc(p.id)+'">Изменить</button><button class="sm ghost" data-pdel="'+esc(p.id)+'">Удалить</button></div></article>';
+}
+function renderPlans(){queueMicrotask(()=>renderBadges());
+  const open=sortPlans(planOpen()),done=plans.filter(p=>p.status==='done').sort((a,b)=>(b.doneDate||b.date||'').localeCompare(a.doneDate||a.date||''));
+  const sum=open.reduce((a,p)=>a+planWorks(p)+planParts(p),0),noPrice=open.filter(p=>!(planWorks(p)+planParts(p))).length;
+  $('#planSum').textContent=open.length?('Запланировано: '+open.length+' · на '+rub(sum)+(noPrice?' · без цены: '+noPrice:'')):'Запланированных ремонтов нет.';
+  $('#planOut').innerHTML=(open.length?open.map(planCard).join(''):'<div class="empty">Добавьте ремонт: рекомендацию сервиса, плановую замену или то, что заметили сами.</div>')+
+    (done.length?'<details class="donebox"><summary>Выполнено ('+done.length+')</summary>'+done.map(planCard).join('')+'</details>':'');
+}
+function renderBuy(){queueMicrotask(()=>renderBadges());
+  const groups=sortPlans(planOpen()).filter(p=>(p.parts||[]).length);
+  let all=0,got=0,left=0,leftSum=0;
+  for(const p of groups)for(const x of p.parts){all++;if(x.bought)got++;else{left++;leftSum+=partSum(x)}}
+  $('#buySum').textContent=all?('Осталось купить: '+left+' из '+all+' · на '+rub(leftSum)):'Список пуст: запчасти появятся здесь из запланированных ремонтов.';
+  $('#buyHide').textContent=hideBought?'Показать купленное':'Скрыть купленное';
+  $('#buyOut').innerHTML=groups.map(p=>{
+    const rows=p.parts.map((x,i)=>({x,i})).filter(r=>!(hideBought&&r.x.bought));
+    if(!rows.length)return'';
+    return '<div class="buyhead">'+esc(p.title)+(p.date?' <span class="muted" style="font-weight:400">· '+dRu(p.date)+'</span>':'')+'</div>'+
+    rows.map(({x,i})=>'<label class="buyrow'+(x.bought?' got':'')+'"><input type="checkbox" class="chk" data-pbuy="'+esc(p.id)+'" data-i="'+i+'"'+(x.bought?' checked':'')+'><span><b>'+esc(x.article||'без артикула')+'</b> '+esc(x.brand||'')+'<br><span class="muted">'+esc(x.name)+' × '+esc(x.qty||1)+'</span>'+shopLinks(x)+'</span><span class="n">'+(num(x.price)?rub(partSum(x)):'—')+'</span></label>').join('');
+  }).join('');
+}
+async function toggleBought(id,i,val){
+  const p=plans.find(x=>x.id===id);if(!p||!p.parts?.[i])return;
+  const parts=p.parts.map((x,k)=>k===i?{...x,bought:val}:x);
+  let status=p.status;
+  if(parts.length&&parts.every(x=>x.bought)&&status==='plan')status='parts';
+  if(!parts.every(x=>x.bought)&&status==='parts')status='plan';
+  try{await savePlan({...p,parts,status});if(status!==p.status)note(status==='parts'?'Все запчасти куплены':'Статус: запланировано')}catch{note('Не удалось сохранить')}
+}
+document.addEventListener('change',e=>{const c=e.target.closest('[data-pbuy]');if(c)toggleBought(c.dataset.pbuy,+c.dataset.i,c.checked)});
+$('#buyHide').onclick=()=>{hideBought=!hideBought;renderBuy()};
+$('#buyCopy').onclick=async()=>{
+  const lines=[];for(const p of sortPlans(planOpen()))for(const x of p.parts||[])if(!x.bought)lines.push([x.article,x.brand,x.name,'× '+(x.qty||1)].filter(Boolean).join(' '));
+  if(!lines.length){note('Всё куплено');return}
+  try{await navigator.clipboard.writeText(lines.join('\n'));note('Список скопирован: '+lines.length+' поз.')}catch{note('Не удалось скопировать')}
+};
+$('#planOut').addEventListener('click',async e=>{
+  const ed=e.target.closest('[data-pedit]'),dl=e.target.closest('[data-pdel]'),dn=e.target.closest('[data-pdone]');
+  if(ed)openPlan(plans.find(p=>p.id===ed.dataset.pedit));
+  if(dl){const p=plans.find(x=>x.id===dl.dataset.pdel);if(p&&await ask('Удалить «'+p.title+'» из плана?')){try{await removePlan(p.id);note('Удалено')}catch{note('Не удалось удалить')}}}
+  if(dn){const p=plans.find(x=>x.id===dn.dataset.pdone);if(!p)return;
+    openEditor(null,false,{planId:p.id,title:p.title,date:today(),mileage:curKm()||'',notes:p.title+(p.source?' ('+p.source+')':''),
+      works:(p.works||[]).map(w=>({name:w.name,hours:'',price:num(w.price)||''})),
+      parts:(p.parts||[]).map(x=>({article:x.article,brand:x.brand,name:x.name,qty:x.qty||1,price:num(x.price)||''}))})}
+});
+async function markPlanDone(planId,visitId,date){const p=plans.find(x=>x.id===planId);if(p)await savePlan({...p,status:'done',doneDate:date,visitId})}
+
+/* plan editor */
+let pEditing=null;
+function pLineW(w={}){const d=document.createElement('div');d.className='ln pw';d.innerHTML='<input class="wide" data-f="name" placeholder="Работа" value="'+esc(w.name)+'"><input data-f="price" type="number" step="0.01" placeholder="₽" value="'+esc(num(w.price)||'')+'"><button type="button" class="x ghost" aria-label="Удалить строку">×</button>';return d}
+function pLineP(x={}){const d=document.createElement('div');d.className='ln pp';d.innerHTML='<input type="checkbox" class="chk" data-f="bought"'+(x.bought?' checked':'')+' aria-label="Куплено"><input data-f="article" placeholder="Артикул" value="'+esc(x.article)+'"><input data-f="brand" placeholder="Бренд" value="'+esc(x.brand)+'"><input class="wide" data-f="name" placeholder="Название" value="'+esc(x.name)+'"><input data-f="qty" type="number" step="0.01" placeholder="1" value="'+esc(x.qty??1)+'"><input data-f="price" type="number" step="0.01" placeholder="₽ за ед." value="'+esc(num(x.price)||'')+'"><button type="button" class="x ghost" aria-label="Удалить строку">×</button>';return d}
+const readPW=()=>[...$('#pwLines').children].map(r=>({name:r.querySelector('[data-f=name]').value.trim(),price:num(r.querySelector('[data-f=price]').value)})).filter(w=>w.name||w.price);
+const readPP=()=>[...$('#ppLines').children].map(r=>({bought:r.querySelector('[data-f=bought]').checked,article:r.querySelector('[data-f=article]').value.trim(),brand:r.querySelector('[data-f=brand]').value.trim(),name:r.querySelector('[data-f=name]').value.trim(),qty:num(r.querySelector('[data-f=qty]').value)||1,price:num(r.querySelector('[data-f=price]').value)})).filter(x=>x.article||x.name||x.price);
+const pCalc=()=>{$('#pCalc').textContent='Итого по плану: '+rub(readPW().reduce((a,w)=>a+w.price,0)+readPP().reduce((a,x)=>a+partSum(x),0))};
+function openPlan(p){
+  pEditing=p||null;const f=$('#pform');$('#pdTitle').textContent=p?'Изменить ремонт':'Новый ремонт';$('#pdMsg').textContent='';
+  f.title.value=p?.title||'';f.date.value=p?.date||'';f.priority.value=p?.priority||'mid';f.status.value=p?.status||'plan';f.source.value=p?.source||'';f.notes.value=p?.notes||'';
+  $('#pwLines').replaceChildren(...(p?.works||[]).map(pLineW));$('#ppLines').replaceChildren(...(p?.parts||[]).map(pLineP));
+  if(!$('#pwLines').children.length)$('#pwLines').append(pLineW());if(!$('#ppLines').children.length)$('#ppLines').append(pLineP());
+  pCalc();$('#pdlg').showModal();
+}
+$('#planAdd').onclick=()=>openPlan(null);
+$('#pdClose').onclick=$('#pdCancel').onclick=()=>$('#pdlg').close();
+$('#pwAdd').onclick=()=>$('#pwLines').append(pLineW());$('#ppAdd').onclick=()=>$('#ppLines').append(pLineP());
+$('#pform').addEventListener('click',e=>{if(e.target.matches('.ln button')){e.target.parentElement.remove();pCalc()}});
+$('#pform').addEventListener('input',pCalc);
+$('#pdSave').onclick=async()=>{
+  const f=$('#pform');if(!f.title.value.trim()){f.title.focus();return}
+  const b=$('#pdSave');b.disabled=true;$('#pdMsg').textContent='Сохраняю…';
+  try{
+    const o={...(pEditing||{}),title:f.title.value.trim(),date:f.date.value,priority:f.priority.value,status:f.status.value,source:f.source.value.trim(),notes:f.notes.value.trim(),works:readPW(),parts:readPP()};
+    if(o.status==='done'&&!o.doneDate)o.doneDate=today();
+    if(!o.order)o.order=Date.now();
+    await savePlan(o);$('#pdlg').close();note('Сохранено');
+  }catch{$('#pdMsg').textContent='Не удалось сохранить.'}finally{b.disabled=false}
+};
+
+const savePlan=async p=>{const o={...p,id:p.id||uid(),updatedAt:Date.now()};await put('plans',o);await reload();return o.id};
+const removePlan=async id=>{await del('plans',id);await reload()};
+
+/* ---------- car & mileage ---------- */
+$('#carForm').onsubmit=async e=>{e.preventDefault();const f=e.target,o={...car};for(const k of CARK)if(f[k])o[k]=f[k].value.trim();if(o.vin)o.vin=o.vin.toUpperCase();await put('kv',o,'car');await reload();note('Данные машины сохранены')};
+$('#odoSave').onclick=async()=>{const v=num($('#odoIn').value);if(!v)return;await put('kv',{...car,mileage:v,mileageDate:today()},'car');$('#odoIn').value='';await reload();note('Пробег обновлён')};
+
+/* ---------- schedule ---------- */
+const PRESET=[['Моторное масло и масляный фильтр',10000,12,'моторн, маслян, масла двс, oelservice'],['Воздушный фильтр',30000,24,'воздушн'],['Салонный фильтр',15000,12,'салон'],['Свечи зажигания',30000,36,'свеч'],['Тормозная жидкость',0,24,'тормозная жидк, тормозной жидк, dot'],['Антифриз',60000,60,'антифриз, охлаждающ'],['Топливный фильтр',60000,48,'топливн'],['Масло КПП',60000,60,'кпп, трансмисс, акпп, 8hp, atf'],['Цепь ГРМ (проверка)',90000,72,'грм, цеп'],['Тормозные колодки (проверка)',30000,24,'колодк'],['Щётки стеклоочистителя',0,12,'щётк, щетк, дворник']];
+$('#schPreset').onclick=async()=>{if(sched.length&&!await ask('Добавить типовые позиции к существующим?','Добавить'))return;let o=Date.now();for(const p of PRESET)await put('schedule',{id:uid(),name:p[0],km:p[1],months:p[2],kw:p[3],order:o++});await reload();note('Регламент заполнен. Поправьте интервалы под свою машину.')};
+$('#schAdd').onclick=async()=>{await put('schedule',{id:uid(),name:'Новая позиция',km:0,months:0,kw:'',order:Date.now()});await reload()};
+$('#schOut').addEventListener('change',async e=>{const i=e.target.closest('[data-f]'),tr=e.target.closest('tr[data-id]');if(!i||!tr)return;const it=sched.find(s=>s.id===tr.dataset.id);if(!it)return;const f=i.dataset.f;it[f]=['km','months'].includes(f)?num(i.value):i.value.trim();await put('schedule',it);await reload()});
+$('#schOut').addEventListener('click',async e=>{const b=e.target.closest('[data-sdel]');if(b&&await ask('Удалить позицию регламента?')){await del('schedule',b.dataset.sdel);await reload()}});
+
+/* ---------- files out ---------- */
+async function giveFile(name,blob,type){
+  const file=new File([blob],name,{type});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+}
+function loadXLSX(){return window.XLSX?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='vendor/xlsx.full.min.js';s.onload=res;s.onerror=rej;document.head.append(s)})}
+$('#btnXls').onclick=async()=>{
+  if(!visits.length){note('Пока нечего выгружать');return}
+  const b=$('#btnXls');b.disabled=true;b.textContent='Готовлю файл…';
+  try{
+    await loadXLSX();const X=window.XLSX,wb=X.utils.book_new();
+    const asc=[...visits].reverse();
+    const sh=(rows,w)=>{const s=X.utils.json_to_sheet(rows);s['!cols']=w.map(x=>({wch:x}));return s};
+    X.utils.book_append_sheet(wb,sh(asc.map(v=>({'Дата':pd(v.date)||v.date,'Пробег, км':num(v.mileage)||null,'СТО':v.shop,'№ заказ-наряда':v.orderNo,'Работы, ₽':(v.works||[]).reduce((a,w)=>a+num(w.price),0),'Запчасти, ₽':(v.parts||[]).reduce((a,p)=>a+partSum(p),0),'Итого, ₽':visitTotal(v),'Комментарий':v.notes})),[12,12,24,16,12,12,12,40]),'Визиты');
+    const pr=[];for(const v of asc)for(const p of v.parts||[])pr.push({'Дата':pd(v.date)||v.date,'Пробег, км':num(v.mileage)||null,'СТО':v.shop,'Артикул':p.article,'Бренд':p.brand,'Наименование':p.name,'Кол-во':num(p.qty)||1,'Цена, ₽':num(p.price),'Сумма, ₽':partSum(p)});
+    X.utils.book_append_sheet(wb,sh(pr,[12,12,22,18,14,40,8,10,10]),'Запчасти');
+    const wr=[];for(const v of asc)for(const w of v.works||[])wr.push({'Дата':pd(v.date)||v.date,'Пробег, км':num(v.mileage)||null,'СТО':v.shop,'Работа':w.name,'Н/ч':num(w.hours)||null,'Сумма, ₽':num(w.price)});
+    X.utils.book_append_sheet(wb,sh(wr,[12,12,22,44,8,10]),'Работы');
+    if(sched.length)X.utils.book_append_sheet(wb,sh(sched.map(it=>{const s=statusFor(it);return{'Позиция':it.name,'Интервал, км':num(it.km)||null,'Интервал, мес.':num(it.months)||null,'Последняя замена':s.last?pd(s.last.date):null,'Пробег замены':s.last?num(s.last.mileage)||null:null,'Следующая':s.last?s.txt:''}}),[34,12,12,14,14,36]),'Регламент');
+    X.utils.book_append_sheet(wb,sh([...CARF.flatMap(([g,fs])=>fs.map(([k,l])=>({'Раздел':g,'Параметр':l,'Значение':(k==='bought'||/To$/.test(k))&&car[k]?dRu(car[k]):car[k]||''}))),{'Раздел':'','Параметр':'Текущий пробег, км','Значение':curKm()},{'Раздел':'','Параметр':'Заметки','Значение':car.notes||''}],[22,30,44]),'Машина');
+    {const all=sortPlans(plans.filter(p=>p.status!=='done')).concat(plans.filter(p=>p.status==='done'));
+    X.utils.book_append_sheet(wb,sh(all.map(p=>({'Ремонт':p.title,'Приоритет':PR[p.priority]||'','Статус':ST[p.status]||p.status||'','Дата':pd(p.date)||p.date||'','Работы':(p.works||[]).map(w=>w.name+(num(w.price)?' — '+num(w.price).toLocaleString('ru-RU')+' ₽':'')).join('; '),'Работы, ₽':planWorks(p),'Запчасти, ₽':planParts(p),'Итого, ₽':planWorks(p)+planParts(p),'Откуда':p.source||'','Заметки':p.notes||''})),[36,14,16,12,50,12,12,12,30,50]),'План ремонтов');
+    const buy=[];for(const p of sortPlans(plans.filter(p=>p.status!=='done')))for(const x of p.parts||[])buy.push({'Куплено':x.bought?'да':'','Ремонт':p.title,'Приоритет':PR[p.priority]||'','Артикул':x.article||'','Бренд':x.brand||'','Запчасть':x.name||'','Кол-во':num(x.qty)||1,'Цена, ₽':num(x.price)||null,'Сумма, ₽':partSum(x)||null});
+    X.utils.book_append_sheet(wb,sh(buy,[9,34,14,16,12,40,8,10,10]),'Покупки')}
+    const out=X.write(wb,{type:'array',bookType:'xlsx',cellDates:true});
+    await giveFile('Golf GTI '+today()+'.xlsx',new Blob([out]),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  }catch{note('Не удалось сформировать файл')}
+  finally{b.disabled=false;b.textContent='Выгрузить в Excel'}
+};
+
+/* ---------- settings: key & backup ---------- */
+$('#keySave').onclick=async()=>{const k=$('#apiKey').value.trim();if(!k)return;await put('kv',k,'apiKey');await reload();note('Ключ сохранён')};
+$('#keyDel').onclick=async()=>{if(await ask('Удалить ключ API с этого телефона?')){await del('kv','apiKey');await reload();note('Ключ удалён')}};
+$('#bkSave').onclick=async()=>{
+  const b=$('#bkSave');b.disabled=true;
+  try{const photos=[];for(const p of await all('photos'))photos.push({id:p.id,data:await b64(p.blob)});
+    const fl=[];for(const f of await all('files')){const {blob,...m}=f;fl.push({...m,type:blob.type||'',data:await b64(blob)})}
+    const data={app:'golf-service-book',version:1,saved:new Date().toISOString(),car,visits,schedule:sched,plans,photos,files:fl};
+    await giveFile('Golf GTI копия '+today()+'.json',new Blob([JSON.stringify(data)]),'application/json');
+    await put('kv',today(),'lastBackup');showStore();
+  }catch{note('Не удалось сохранить копию')}finally{b.disabled=false}
+};
+$('#bkLoad').onclick=()=>$('#bkFile').click();
+$('#bkFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  let d;try{d=JSON.parse(await f.text());if(d.app!=='golf-service-book')throw 0}catch{note('Это не файл копии сервисной книжки');return}
+  if(!await ask('Заменить все текущие данные данными из копии от '+String(d.saved||'').slice(0,10)+'?','Восстановить'))return;
+  try{
+    await tx(['visits','schedule','photos','plans'],'readwrite',t=>{for(const s of ['visits','schedule','photos','plans'])t.objectStore(s).clear()});
+    for(const p of d.photos||[]){const bin=Uint8Array.from(atob(p.data),c=>c.charCodeAt(0));await put('photos',{id:p.id,blob:new Blob([bin],{type:'image/jpeg'})})}
+    for(const v of d.visits||[])await put('visits',v);
+    for(const s of d.schedule||[])await put('schedule',s);
+    for(const s of d.plans||[])await put('plans',s);
+    if(Array.isArray(d.files)){await tx(['files'],'readwrite',t=>t.objectStore('files').clear());for(const x of d.files){const {data,type,...m}=x;const bin=Uint8Array.from(atob(data),c=>c.charCodeAt(0));await put('files',{...m,blob:new Blob([bin],{type:type||'application/octet-stream'})})}await loadFiles()}
+    await put('kv',d.car||{},'car');
+    for(const u of urls.values())URL.revokeObjectURL(u);urls.clear();
+    await reload();note('Данные восстановлены');
+  }catch{note('Не удалось восстановить копию')}
+};
+async function showStore(){
+  const last=await get('kv','lastBackup');let t=last?'Последняя копия: '+dRu(last)+'.':'Копия ещё не сохранялась.';
+  try{const e=await navigator.storage?.estimate?.();if(e?.usage)t+=' Занято: '+(e.usage/1048576).toFixed(1)+' МБ.'}catch{}
+  $('#storeState').textContent=t;
+}
+
+
+/* ---------- прошивки и логи ---------- */
+let files=[],logFor=null;
+const fsz=n=>n>=1048576?(n/1048576).toFixed(2).replace('.',',')+' МБ':Math.max(1,Math.round(n/1024))+' КБ';
+async function loadFiles(){files=await all('files');renderFw()}
+function fwCard(f){
+  const logs=files.filter(x=>x.kind==='log'&&x.fwId===f.id).sort((a,b)=>(b.created||'').localeCompare(a.created||''));
+  return '<article class="fwc'+(f.current?' cur':'')+'"><div class="fw-h"><span class="fw-ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></span><div class="fw-b"><div class="fw-t">'+esc(f.title||f.fileName)+(f.current?' <span class="fw-cur">в машине</span>':'')+'</div>'+
+  '<div class="fw-m">'+esc(f.fileName)+' · '+fsz(f.size||0)+' · '+dRu(f.created)+(num(f.mileage)?' · '+km(f.mileage):'')+'</div>'+(f.notes?'<div class="fw-n">'+esc(f.notes)+'</div>':'')+'</div></div>'+
+  '<div class="vacts"><button class="sm pri" data-fdl="'+esc(f.id)+'">Скачать</button><button class="sm" data-flog="'+esc(f.id)+'">+ Лог</button><button class="sm" data-fedit="'+esc(f.id)+'">Описание</button>'+(f.current?'':'<button class="sm" data-fcur="'+esc(f.id)+'">Залита в машину</button>')+'<button class="sm ghost" data-fdel="'+esc(f.id)+'">Удалить</button></div>'+
+  (logs.length?'<div class="ilist"><div class="ilh">Логи ('+logs.length+')</div>'+logs.map(l=>'<div class="lg"><div class="fw-b"><div class="lg-t">'+esc(l.fileName)+'</div><div class="fw-m">'+fsz(l.size||0)+' · '+dRu(l.created)+(num(l.mileage)?' · '+km(l.mileage):'')+'</div>'+(l.notes?'<div class="fw-n">'+esc(l.notes)+'</div>':'')+'</div><div class="lg-a"><button class="sm" data-fdl="'+esc(l.id)+'">Скачать</button><button class="sm ghost" data-fedit="'+esc(l.id)+'" aria-label="Описание">✎</button><button class="sm ghost" data-fdel="'+esc(l.id)+'" aria-label="Удалить">×</button></div></div>').join('')+'</div>':'<p class="muted" style="margin:10px 0 0">Логов пока нет.</p>')+'</article>';
+}
+function renderFw(){
+  const fws=files.filter(x=>x.kind==='fw').sort((a,b)=>(b.current?1:0)-(a.current?1:0)||(b.created||'').localeCompare(a.created||''));
+  const nl=files.filter(x=>x.kind==='log').length;
+  $('#fwSum').textContent=fws.length?'Прошивок: '+fws.length+' · логов: '+nl:'Прошивок пока нет.';
+  $('#fwOut').innerHTML=fws.length?fws.map(fwCard).join(''):'<div class="empty">Загрузите файл прошивки — оригинал (.ori) или модифицированную (.bin). К каждой можно прикрепить логи.</div>';
+  const b=$('#tb-fw');if(b)b.textContent=fws.length||'';
+}
+$('#fwAdd').onclick=()=>$('#fwFile').click();
+$('#fwFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  const title=prompt('Название прошивки (например: «Stage 2 K04, v3 — оригинал»)',f.name.replace(/\.[^.]+$/,''));if(title===null)return;
+  const notes=prompt('Описание: что изменено, октан, кто делал (можно пусто)','')||'';
+  await put('files',{id:uid(),kind:'fw',title:title.trim()||f.name,fileName:f.name,size:f.size,created:today(),mileage:curKm(),notes,blob:f});await loadFiles();note('Прошивка сохранена')};
+$('#logFile').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length||!logFor)return;
+  const notes=fs.length===1?(prompt('Описание лога (условия, передача, что смотрели)','')||''):'';
+  for(const f of fs)await put('files',{id:uid(),kind:'log',fwId:logFor,fileName:f.name,size:f.size,created:today(),mileage:curKm(),notes,blob:f});logFor=null;await loadFiles();note(fs.length>1?'Логи сохранены':'Лог сохранён')};
+$('#fwOut').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.flog){logFor=d.flog;$('#logFile').click();return}
+  const id=d.fdl||d.fedit||d.fdel||d.fcur;const f=files.find(x=>x.id===id);if(!f)return;
+  if(d.fdl){await giveFile(f.fileName,f.blob,f.blob.type||'application/octet-stream');return}
+  if(d.fedit){if(f.kind==='fw'){const t=prompt('Название',f.title||f.fileName);if(t===null)return;f.title=t.trim()||f.fileName}const n=prompt('Описание',f.notes||'');if(n===null)return;f.notes=n;await put('files',f);await loadFiles();return}
+  if(d.fcur){for(const x of files.filter(x=>x.kind==='fw'&&x.current&&x.id!==f.id)){x.current=false;await put('files',x)}f.current=true;await put('files',f);await loadFiles();note('Отмечено: эта прошивка сейчас в машине');return}
+  if(d.fdel){const logs=files.filter(x=>x.kind==='log'&&x.fwId===f.id);if(!await ask(f.kind==='fw'?'Удалить прошивку «'+(f.title||f.fileName)+'»'+(logs.length?' и '+logs.length+' лог(ов) к ней':'')+'?':'Удалить лог '+f.fileName+'?','Удалить'))return;
+    for(const x of [f,...(f.kind==='fw'?logs:[])])await del('files',x.id);await loadFiles()}
+});
+
+/* ---------- start ---------- */
+try{
+  D=await openDB();
+  navigator.storage?.persist?.().catch(()=>{});
+  await reload();showStore();
+}catch{gmsg('Браузер не даёт сохранять данные. Откройте приложение в обычном (не приватном) режиме Safari или Chrome.')}
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  const hadCtrl=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtrl&&!reloaded){reloaded=true;location.reload()}});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+    const chk=()=>reg.update().catch(()=>{});chk();
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
+  }).catch(()=>{});
+}
+</script>
+</body>
+</html>
