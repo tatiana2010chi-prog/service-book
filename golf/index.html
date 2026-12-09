@@ -162,7 +162,7 @@ details.donebox>summary{cursor:pointer;color:var(--mute);margin:20px 0 10px;min-
 .teaser{align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:20px;border-radius:16px;background:linear-gradient(135deg,rgba(214,0,28,.18),rgba(255,255,255,.03));border:1px solid rgba(214,0,28,.35)}
 .gti{font:800 italic clamp(44px,7vw,72px)/.9 "Golos Text",sans-serif;letter-spacing:.02em;color:#fff;text-shadow:3px 3px 0 #d6001c}
 .tz-t{margin:0;color:#c4c6ca;font-size:15px}
-.dash .money-btn{align-self:flex-start;background:#d6001c;color:#fff;border-color:#d6001c;font-weight:600;box-shadow:0 8px 22px -8px #d6001c}
+.dash .wrap{position:relative}.dash .money-btn{position:absolute;top:0;right:0;z-index:2;min-height:40px;padding:0 14px;border-radius:20px;font-size:14px;background:#d6001c;color:#fff;border-color:#d6001c;font-weight:600;box-shadow:0 8px 22px -8px #d6001c}
 .dash .money-btn:hover{background:#b80018}
 .money{margin-bottom:24px;padding:22px;border-radius:18px;background:light-dark(#fff4f4,#2a1416);border:2px solid #d6001c;box-shadow:0 14px 40px -18px #d6001c}
 .money.boom{animation:boom .6s ease-out}
@@ -209,10 +209,11 @@ input.mono,.vinchip{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spa
 .cc-km{font-size:18px;font-weight:700}
 .cc-due{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.cc-due:empty{display:none}
 .due{font-size:13px;padding:4px 10px;border-radius:20px;background:rgba(255,255,255,.18)}.due.warn{background:#ffd34d;color:#3a2a00}.due.bad{background:#fff;color:#c8102e;font-weight:700}
+.mb-s{display:none}@media (max-width:820px){.dash .money-btn{position:static;justify-self:end;align-self:start;font-size:14px;padding:0 16px;margin-bottom:-6px}}
 </style>
 </head>
 <body>
-<header class="dash band"><div class="wrap">
+<header class="dash band"><div class="wrap"><button class="pri money-btn" id="moneyBtn" aria-expanded="false" aria-controls="money">💸 <span class="mb-l">Налог на удовольствие</span><span class="mb-s">Налог</span></button>
   <div>
     <h1 id="carTitle">Сервисная книжка</h1>
     <p class="car" id="carSub">Укажите машину в «Настройках»</p>
@@ -224,7 +225,7 @@ input.mono,.vinchip{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spa
       <button id="btnXls">Выгрузить в Excel</button>
     </div>
   </div>
-  <div class="teaser"><div class="gti">GTI</div><p class="tz-t">Сколько стоит удовольствие — спрятано. Нервы берегите.</p><button class="pri money-btn" id="moneyBtn" aria-expanded="false" aria-controls="money">💸 Открыть «Налог на удовольствие»</button><div id="gauges" hidden></div></div>
+  <div class="teaser"><div class="gti">GTI</div><p class="tz-t">Сколько стоит удовольствие — спрятано за кнопкой ↗. Нервы берегите.</p><div id="gauges" hidden></div></div>
 </div></header>
 
 <main class="band"><div class="wrap">
@@ -527,7 +528,7 @@ function renderMoney(){
   const cmp=[[5500,'полных баков АИ‑100 (55 л)','⛽'],[25000,'месяцев ипотеки на гараж мечты','🏠'],[180000,'поездок на море','🏖️']];
   $('#mCmp').innerHTML=all?'<span class="m-l">Это примерно</span>'+cmp.map(c=>{const n=all/c[0];return n>=1?'<span class="m-c">'+c[2]+' <b>'+(n>=10?Math.round(n):Math.round(n*10)/10).toLocaleString('ru-RU')+'</b> '+c[1]+'</span>':''}).join(''):'<span class="m-l">Пока ни рубля — подозрительно.</span>';
 }
-function setMoney(open){$('#money').hidden=!open;$('#moneyBtn').setAttribute('aria-expanded',open);$('#moneyBtn').textContent=open?'🙈 Спрятать «Налог на удовольствие»':'💸 Открыть «Налог на удовольствие»';if(open){renderMoney();$('#money').classList.remove('boom');void $('#money').offsetWidth;$('#money').classList.add('boom');$('#money').scrollIntoView({behavior:'smooth',block:'start'})}}
+function setMoney(open){$('#money').hidden=!open;$('#moneyBtn').setAttribute('aria-expanded',open);$('#moneyBtn').innerHTML=open?'🙈 <span class="mb-l">Спрятать</span><span class="mb-s">Скрыть</span>':'💸 <span class="mb-l">Налог на удовольствие</span><span class="mb-s">Налог</span>';if(open){renderMoney();$('#money').classList.remove('boom');void $('#money').offsetWidth;$('#money').classList.add('boom');$('#money').scrollIntoView({behavior:'smooth',block:'start'})}}
 document.getElementById('moneyBtn').onclick=()=>setMoney($('#money').hidden);
 document.getElementById('moneyClose').onclick=()=>setMoney(false);
 function renderAll(){renderOdo();renderGauges();renderStats();renderHist();renderParts();renderSch();renderPlans();renderBuy();renderCar();renderSet();renderBadges();if(!$('#money').hidden)renderMoney()}
