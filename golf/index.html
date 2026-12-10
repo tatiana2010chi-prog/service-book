@@ -56,7 +56,7 @@ input,textarea,select{font:16px "Golos Text",sans-serif;padding:9px 11px;border-
 textarea{min-height:70px;resize:vertical}
 label{font-size:14px;color:var(--mute);display:grid;gap:4px}
 .t-hist{--c:light-dark(#3a3f47,#c3c8d0)}.t-plan{--c:light-dark(#d6271d,#ff6b5e)}.t-buy{--c:light-dark(#d97700,#ffad42)}.t-parts{--c:light-dark(#7046c9,#a585f0)}.t-sch{--c:light-dark(#18885a,#4fcf8f)}.t-car{--c:light-dark(#16588e,#6fb0ec)}.t-set{--c:light-dark(#5b6270,#a3a9b5)}
-.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:24px}
+.tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-bottom:24px}
 .tabs button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:84px;padding:12px 6px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;line-height:1.2;text-align:center;transition:transform .15s,box-shadow .15s,background .15s}
 .tabs .ti{width:30px;height:30px;padding:6px;box-sizing:content-box;border-radius:12px;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent)}
 .tabs button:hover{border-color:var(--c);transform:translateY(-2px)}
@@ -65,7 +65,7 @@ label{font-size:14px;color:var(--mute);display:grid;gap:4px}
 .tb{position:absolute;top:6px;right:6px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--c);color:#fff;font:600 12px/22px "Golos Text",sans-serif;font-variant-numeric:tabular-nums}
 .tb:empty{display:none}.tb.hot{background:var(--red)}
 .tabs button[aria-selected=true] .tb{background:#fff;color:var(--c)}.tabs button[aria-selected=true] .tb.hot{color:var(--red)}
-@media (max-width:760px){.tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tabs button{min-height:76px;font-size:12.5px;padding:10px 4px}.tabs .ti{width:24px;height:24px}}
+@media (max-width:760px){.tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.tabs button{min-height:76px;font-size:12.5px;padding:10px 4px}.tabs .ti{width:24px;height:24px}}
 .shead{display:flex;align-items:center;gap:14px;padding:16px 18px;margin-bottom:18px;border-radius:16px;background:linear-gradient(120deg,color-mix(in srgb,var(--c) 16%,var(--card)),var(--card) 70%);border:1px solid color-mix(in srgb,var(--c) 30%,var(--line))}
 .shead h2{margin:0;color:var(--c);font-size:22px}.shead p{margin:2px 0 0;color:var(--mute);font-size:14px}
 .sico{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--c);color:#fff;box-shadow:0 6px 16px -6px var(--c)}.sico svg{width:26px;height:26px}
@@ -157,6 +157,16 @@ details.donebox>summary{cursor:pointer;color:var(--mute);margin:20px 0 10px;min-
 .set{display:grid;gap:18px;max-width:720px}.set .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
 .set h3{margin:0 0 8px;font-size:18px}
 .ilist{display:grid;gap:8px;margin-top:14px}
+.grp{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.grp>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:8px 14px;font-weight:650}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary>span:first-child{min-width:0}
+.grp>summary::after{flex:none;content:'›';font-size:22px;color:var(--mute);transition:transform .2s;margin-left:4px}
+.grp[open]>summary::after{transform:rotate(90deg)}
+.grp>summary .gs{margin-left:auto;font-weight:500;color:var(--mute);font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.grp .ilist{margin:0;padding:0 10px 10px}
+.gtools{display:flex;justify-content:flex-end;margin-top:12px}
+@media(prefers-reduced-motion:reduce){.grp>summary::after{transition:none}}
 .ilh{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .it{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px;border-radius:12px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--ic)}
 .plan .it,.visit .it{background:light-dark(#fafaf8,#222326)}
@@ -193,6 +203,10 @@ details.donebox>summary{cursor:pointer;color:var(--mute);margin:20px 0 10px;min-
 .carf{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))!important}
 @media (prefers-reduced-motion:reduce){.money.boom{animation:none}}
 .t-fw{--c:light-dark(#7046c9,#a585f0)}
+.t-spec{--c:light-dark(#0f766e,#2dd4bf)}
+.spectext{white-space:pre-wrap;word-break:break-word;font:15px/1.55 "Golos Text",sans-serif;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0}
+#specEdit{min-height:60vh;font-size:15px;line-height:1.5}
+.spechint{font-size:14px;color:var(--mute);margin:10px 0 0}
 .fwc{background:var(--card);border:1px solid var(--line);border-left:5px solid #7046c9;border-radius:14px;padding:16px;margin-bottom:14px}
 .fwc.cur{border-left-color:#c8102e;box-shadow:0 8px 24px -14px #c8102e}
 .fw-h{display:flex;gap:12px;align-items:flex-start}
@@ -254,6 +268,7 @@ input.mono,.vinchip{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spa
     <button role="tab" data-t="plan" aria-selected="false" class="t-plan"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3M8 17h6"/></svg><span class="tl">План ремонтов</span><span class="tb" id="tb-plan"></span></button>
     <button role="tab" data-t="buy" aria-selected="false" class="t-buy"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h12l2-8H6"/></svg><span class="tl">Покупки</span><span class="tb" id="tb-buy"></span></button>
     <button role="tab" data-t="car" aria-selected="false" class="t-car"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16v-3l2.2-5h13.6L21 13v3"/><path d="M3 13h18"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><span class="tl">Машина</span><span class="tb" id="tb-car"></span></button>
+    <button role="tab" data-t="spec" aria-selected="false" class="t-spec"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 9h6M9 13h6M9 17h4"/></svg><span class="tl">Спек</span><span class="tb" id="tb-spec"></span></button>
     <button role="tab" data-t="fw" aria-selected="false" class="t-fw"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span class="tl">Прошивки</span><span class="tb" id="tb-fw"></span></button>
     <button role="tab" data-t="set" aria-selected="false" class="t-set"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span class="tl">Настройки</span><span class="tb" id="tb-set"></span></button>
   </nav>
@@ -284,6 +299,13 @@ input.mono,.vinchip{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spa
   <section id="car" hidden><div class="shead t-car"><span class="sico"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16v-3l2.2-5h13.6L21 13v3"/><path d="M3 13h18"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg></span><div><h2>Машина</h2><p>VIN, документы, агрегаты, страховка — всё под рукой</p></div></div>
     <div id="carCard"></div>
     <form id="carForm" class="carx"></form>
+  </section>
+
+  <section id="spec" hidden><div class="shead t-spec"><span class="sico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 9h6M9 13h6M9 17h4"/></svg></span><div><h2>Спек машины</h2><p>Текущая конфигурация — скопируйте и отправьте настройщику</p></div></div>
+    <div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:12px"><button class="pri" id="specCopy">Скопировать</button><button id="specShare" hidden>Поделиться</button><button class="ghost" id="specEditBtn">Изменить</button><button class="ghost" id="specRebuild">Собрать заново</button></div>
+    <pre class="spectext" id="specOut"></pre>
+    <div id="specEd" hidden><textarea id="specEdit" spellcheck="false"></textarea><div class="row" style="margin-top:10px;gap:8px"><button class="pri" id="specSave">Сохранить</button><button class="ghost" id="specCancel">Отмена</button></div></div>
+    <p class="spechint" id="specHint"></p>
   </section>
 
   <section id="fw" hidden><div class="shead t-fw"><span class="sico"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></span><div><h2>Прошивки и логи</h2><p>Файлы прошивок (.bin, .ori, .mod) и логи VCDS / ME7Logger к ним</p></div></div>
@@ -488,8 +510,7 @@ function renderHist(){
     return '<article class="visit"><div class="stamp">'+(d?esc(String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0'))+'<small>'+d.getFullYear()+'</small>':num(v.mileage)?esc((Math.round(num(v.mileage)/100)/10).toLocaleString('ru-RU'))+'<small>тыс. км</small>':'—')+'</div><div>'+
     '<div class="vhead"><h3>'+esc(v.shop||'Сервис')+(v.orderNo?' · № '+esc(v.orderNo):'')+'</h3><span class="vsum">'+rub(visitTotal(v))+'</span></div>'+
     '<div class="meta">'+(v.date?dRu(v.date)+(num(v.mileage)?' · ':''):'')+(num(v.mileage)?km(v.mileage):'')+(v.notes?' · '+esc(v.notes):'')+'</div>'+
-    ((v.works||[]).length?'<div class="ilist"><div class="ilh">Работы</div>'+v.works.map(w=>workItem(w)).join('')+'</div>':'')+
-    ((v.parts||[]).length?'<div class="ilist"><div class="ilh">Запчасти</div>'+v.parts.map(x=>partItem(x)).join('')+'</div>':'')+
+    visitGroups(v)+
     ((v.photos||[]).length?'<div class="thumbs">'+v.photos.map(id=>'<button type="button" data-view="'+esc(id)+'" aria-label="Открыть фото"><img data-pid="'+esc(id)+'" alt=""></button>').join('')+'</div>':'')+
     '<div class="vacts"><button class="sm" data-edit="'+esc(v.id)+'">Изменить</button><button class="sm ghost" data-del="'+esc(v.id)+'">Удалить</button></div></div></article>';
   }).join('');
@@ -555,10 +576,10 @@ function renderMoney(){
 function setMoney(open){$('#money').hidden=!open;$('#moneyBtn').setAttribute('aria-expanded',open);$('#moneyBtn').innerHTML=open?'🙈 <span class="mb-l">Спрятать</span><span class="mb-s">Скрыть</span>':'💸 <span class="mb-l">Налог на удовольствие</span><span class="mb-s">Налог</span>';if(open){renderMoney();$('#money').classList.remove('boom');void $('#money').offsetWidth;$('#money').classList.add('boom');$('#money').scrollIntoView({behavior:'smooth',block:'start'})}}
 document.getElementById('moneyBtn').onclick=()=>setMoney($('#money').hidden);
 document.getElementById('moneyClose').onclick=()=>setMoney(false);
-function renderAll(){renderOdo();renderGauges();renderStats();renderHist();renderParts();renderSch();renderPlans();renderBuy();renderCar();renderSet();renderBadges();if(!$('#money').hidden)renderMoney()}
+function renderAll(){renderOdo();renderGauges();renderStats();renderHist();renderParts();renderSch();renderPlans();renderBuy();renderCar();if($("#specEd").hidden)renderSpec();renderSet();renderBadges();if(!$('#money').hidden)renderMoney()}
 
 /* ---------- tabs, confirm, viewer ---------- */
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));for(const s of ['hist','plan','buy','parts','sch','car','fw','set'])$('#'+s).hidden=s!==b.dataset.t});
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));if(b.dataset.t==='spec')renderSpec();for(const s of ['hist','plan','buy','parts','sch','car','spec','fw','set'])$('#'+s).hidden=s!==b.dataset.t});
 $('#q').oninput=renderParts;
 function ask(text,yes='Удалить'){return new Promise(r=>{$('#cText').textContent=text;$('#cYes').textContent=yes;const d=$('#cdlg');let done=false;const fin=v=>{if(!done){done=true;r(v)}};$('#cYes').onclick=()=>{fin(true);d.close()};$('#cNo').onclick=()=>{fin(false);d.close()};d.onclose=()=>fin(false);d.showModal()})}
 $('#vClose').onclick=()=>$('#vdlg').close();
@@ -909,7 +930,7 @@ async function showStore(){
 /* ---------- прошивки и логи ---------- */
 let files=[],logFor=null;
 const fsz=n=>n>=1048576?(n/1048576).toFixed(2).replace('.',',')+' МБ':Math.max(1,Math.round(n/1024))+' КБ';
-async function loadFiles(){files=await all('files');renderFw()}
+async function loadFiles(){files=await all('files');renderFw();if($('#specEd').hidden)renderSpec()}
 function fwCard(f){
   const logs=files.filter(x=>x.kind==='log'&&x.fwId===f.id).sort((a,b)=>(b.created||'').localeCompare(a.created||''));
   return '<article class="fwc'+(f.current?' cur':'')+'"><div class="fw-h"><span class="fw-ic"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></span><div class="fw-b"><div class="fw-t">'+esc(f.title||f.fileName)+(f.current?' <span class="fw-cur">в машине</span>':'')+'</div>'+
@@ -956,6 +977,74 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
   }).catch(()=>{});
 }
+
+/* ---------- группировка работ и запчастей по узлам ---------- */
+const GRP=[
+ ['el','🔌 Электрика и электроника',/прошивк|софт/],
+ ['eng','🔩 Двигатель',/впускных клапанов|клапаны впуск|^прокладка вакуумного|^гбц|блок цилиндр/],
+ ['ext','🔥 Выхлоп',/выхлоп|downpipe|даунпайп|catback|глушит|катализ|резонатор|лямбд|гофр/],
+ ['fuel','⛽ Топливо',/топлив|(?<!масло)форсун|тнвд|тннд|рамп|толкател|fpp|прокладка бака|034motorsport/],
+ ['ign','⚡ Зажигание',/свеч|катушк/],
+ ['brk','🛑 Тормоза',/тормоз|колодк|суппорт|гтц|скоб/],
+ ['trn','⚙️ Коробка и привод',/короб|dsg|кпп|сцеплен|мехатрон|шрус|полуос/],
+ ['turbo','🌀 Турбо и впуск',/турбин|k04|интеркул|буст|впуск|дрос+ел|map|blow|байпас|вихрев|заслон|revo|b-fast|абсорбер|вакуумн|пайп под дроссел|воздушн/],
+ ['grm','🔗 ГРМ и ремни',/грм|ремен|ремень|ролик|натяжит|цеп[ьи]|звезд|фазовращ/],
+ ['eng','🔩 Двигатель',/двигат|гбц|блок цилиндр|бц|поршн|поршев|шатун|вкладыш|коленвал|распредвал|клапан|гидрокомп|коромысл|колпачк|маслонасос|маслофорсун|маслоприём|маслоотдел|маслоотраж|поддон(?!а коробки)|балансир|сальник|кольцо стопорн|полукольц|бугел|квкг|маслозалив|щуп|заглушк|постели/],
+ ['cool','💧 Охлаждение',/помп|термостат|радиатор|охлажд|(^|[^а-яё])ож([^а-яё]|$)|антифриз|тосол|вентилятор|теплообмен|тройник|кондиционер|печк/],
+ ['oil','🛢 Масло, фильтры, ТО',/масло|масла|промывк|минутк|фильтр|сливн|пробка поддона|маслян|вода дистил/],
+ ['susp','🔧 Подвеска и рулевое',/аморт|пружин|сайлент|рычаг|стойк|шаров|ступиц|кулак|тяг|серп|лодочк|рулев|наконечник|развал|подрамник|распорк|стабилиз|опора|эксцентрик/],
+ ['wheel','🛞 Колёса и шины',/шин[аыу ]|шины|колёс|колес|переобув|правка диск/],
+ ['el','🔌 Электрика и электроника',/аккумулят|акб|генератор|шоколадк|стартер|датчик|ламп|фар|разъём|провод|блок управл|приборн|монитор|круиз|пересвет/],
+ ['body','🚗 Кузов и салон',/салон|кузов|бампер|ручк|коврик|чехол|стекл|зеркал|дворник|щётк|щетк|защит|подкрыл|покраск|дефлектор/],
+];
+const GORD=['eng','grm','turbo','fuel','ign','cool','oil','ext','trn','brk','susp','wheel','el','body','etc'],GNAME=Object.fromEntries(GRP.map(g=>[g[0],g[1]]));GNAME.etc='🧰 Прочее';
+const grpOf=x=>{const t=((x.name||'')+' '+(x.brand||'')).toLowerCase();for(const g of GRP)if(g[2].test(t))return g[0];return 'etc'};
+function visitGroups(v){
+  const G={};for(const w of v.works||[]){const k=grpOf(w);(G[k]=G[k]||{w:[],p:[],sum:0}).w.push(w);G[k].sum+=num(w.price)}
+  for(const x of v.parts||[]){const k=grpOf(x);(G[k]=G[k]||{w:[],p:[],sum:0}).p.push(x);G[k].sum+=partSum(x)}
+  const keys=GORD.filter(k=>G[k]);if(!keys.length)return'';
+  const n=(v.works||[]).length+(v.parts||[]).length,open=n<=8||keys.length===1;
+  return (keys.length>1&&!open?'<div class="gtools"><button type="button" class="sm ghost" data-gall>Развернуть все</button></div>':'')+
+   keys.map(k=>{const g=G[k],c=g.w.length+g.p.length;return '<details class="grp"'+(open?' open':'')+'><summary><span>'+esc(GNAME[k])+'</span><span class="gs">'+c+' поз.'+(g.sum?' · '+rub(g.sum):'')+'</span></summary><div class="ilist">'+g.w.map(w=>workItem(w)).join('')+g.p.map(x=>partItem(x)).join('')+'</div></details>'}).join('');
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gall]');if(!b)return;const ds=[...b.closest('.visit').querySelectorAll('details.grp')],op=!ds.every(d=>d.open);ds.forEach(d=>d.open=op);b.textContent=op?'Свернуть все':'Развернуть все'});
+
+/* ---------- Спек для настройщика ---------- */
+function buildSpec(){
+  const c=car,L=[],line=(k,v)=>{if(v)L.push(k+': '+v)};
+  const fmt=x=>{let n=(x.name||'').replace(/\s*\((AliExpress|оригинал|Ozon)\)/gi,'');if(x.brand&&!n.toLowerCase().includes(String(x.brand).toLowerCase()))n+=' '+x.brand;if(x.article&&!n.includes(x.article))n+=' '+x.article;return n};
+  L.push((c.model||'Volkswagen Golf GTI (Mk5)')+(c.year?', '+c.year+' г.':''));
+  line('VIN',c.vin);line('Двигатель',[c.engine,c.engineCode].filter(Boolean).join(', '));line('КПП',[c.gearbox,c.gearboxCode].filter(Boolean).join(', '));
+  line('Пробег',curKm()?km(curKm())+(c.mileageDate?' (на '+dRu(c.mileageDate)+')':''):'');line('ЭБУ',c.ecu);
+  const B=[];
+  const cap=visits.filter(v=>/капитал/i.test(v.shop||'')).sort((a,b)=>num(b.mileage)-num(a.mileage))[0];
+  if(cap){const all=[...(cap.works||[]),...(cap.parts||[])],lc=t=>/^[A-ZА-ЯЁ][a-zа-яё]/.test(t)?t[0].toLowerCase()+t.slice(1):t,pick=rx=>{const o=String(rx).slice(1,-2).split('|');return all.filter(x=>rx.test(x.name||'')).sort((a,b)=>o.findIndex(r=>new RegExp(r,'i').test(a.name))-o.findIndex(r=>new RegExp(r,'i').test(b.name))).map((x,i)=>i?lc(fmt(x)):fmt(x))};
+    const when=[cap.date?dRu(cap.date):'',num(cap.mileage)?km(cap.mileage):''].filter(Boolean).join(', ');
+    const rows=[['Капремонт двигателя'+(when?' ('+when+')':'')+': блок расточен',pick(/^блок цилиндров: расточк/i).length?[]:null],
+      ['ШПГ',pick(/^поршни(?!:)|кольца поршн|^шатуны|болты шатун|^вкладыш/i)],['ГБЦ',pick(/^клапаны|^направляющ|^коромысл|^гидрокомп|^прокладка гбц|^болты гбц/i)],['Смазка',pick(/^маслонасос|^маслофорсун/i)]];
+    for(const [h,it] of rows){if(it===null)continue;if(Array.isArray(it)&&!it.length&&h.startsWith('Кап')){B.push(h);continue}if(it.length)B.push(h+': '+it.join('; '))}}
+  const nb=(c.notes||'').split('\n').map(t=>t.trim()).filter(t=>/^[•\-–*]/.test(t)).map(t=>t.replace(/^[•\-–*]\s*/,''));B.push(...nb);
+  const MAJ=[['турбин',/турбин|k04/i],['форсунк',/^форсунк/i],['тнвд',/тнвд/i],['тннд',/тннд|насос в бак/i],['рамп',/рамп/i],['интеркулер',/интеркул/i],['впуск',/^впуск/i],['дроссел',/^дроссел/i],['map',/^map/i],['буст',/буст/i],['blow',/blow|байпас/i],['downpipe',/downpipe|даунпайп/i],['catback',/catback|выхлоп/i],['катушк',/^катушк/i],['свеч',/^свеч/i],['сцеплен',/сцеплен|маховик/i],['мехатрон',/мехатрон|dsg/i],['распредвал',/^распредвал(?!:)/i]];
+  const nl=B.join(' ').toLowerCase(),seen=new Set();
+  for(const v of [...visits].sort((a,b)=>num(b.mileage)-num(a.mileage)))for(const x of v.parts||[]){const n=x.name||'';if(/^(замена|прокладк|кольц|болт|гайк|ремкомплект|чистк|мойк)/i.test(n))continue;
+    const m=MAJ.find(([k,rx])=>rx.test(n));if(!m||seen.has(m[0]))continue;seen.add(m[0]);
+    if(nl.includes(m[0])||(x.article&&nl.includes(String(x.article).toLowerCase())))continue;
+    B.push(fmt(x)+' (с '+([v.date?dRu(v.date):'',num(v.mileage)?km(v.mileage):''].filter(Boolean).join(', ')||'—')+')')}
+  const fw=(typeof files!=='undefined'?files:[]).filter(f=>f.kind==='fw'),cur=fw.find(f=>f.current);
+  if(cur)B.push('Прошивка: '+(cur.title||cur.fileName)+(cur.fileName&&cur.title!==cur.fileName?' ('+cur.fileName+')':'')+', залита '+dRu(cur.created)+(num(cur.mileage)?' на '+km(cur.mileage):'')+(cur.notes?' — '+cur.notes:''));
+  else if(c.ecuSw)B.push('Прошивка: '+c.ecuSw);
+  if(B.length){L.push('','Тюнинг (установлено сейчас):');for(const t of B)L.push('• '+t)}
+  return L.join('\n');
+}
+const specText=()=>car.spec||buildSpec();
+function renderSpec(){$('#specOut').textContent=specText();$('#specOut').hidden=false;$('#specEd').hidden=true;$('#specShare').hidden=!navigator.share;
+  $('#specHint').textContent=car.spec?'Текст изменён вручную'+(car.specAt?' '+dRu(car.specAt):'')+'. «Собрать заново» — пересоберёт из данных машины, истории и заметок (ваши правки заменятся).':'Собирается автоматически: данные и заметки о тюнинге из вкладки «Машина», состав капиталки, крупные позиции из истории (турбина, топливо, впуск, выхлоп, зажигание, сцепление) и прошивка, отмеченная «Залита в машину». Нажмите «Изменить», чтобы дописать — например, бензин или пожелания к настройке.'}
+$('#specCopy').onclick=async()=>{const t=specText();try{await navigator.clipboard.writeText(t);note('Спек скопирован')}catch{const r=document.createRange();r.selectNodeContents($('#specOut'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);note('Текст выделен — скопируйте')}};
+$('#specShare').onclick=async()=>{try{await navigator.share({title:'Спек '+(car.model||'Golf GTI'),text:specText()})}catch{}};
+$('#specEditBtn').onclick=()=>{$('#specEdit').value=specText();$('#specOut').hidden=true;$('#specEd').hidden=false;$('#specEdit').focus()};
+$('#specCancel').onclick=renderSpec;
+$('#specSave').onclick=async()=>{const t=$('#specEdit').value.trim();const o={...car,spec:t&&t!==buildSpec()?t:'',specAt:today()};await put('kv',o,'car');car=o;renderSpec();note('Спек сохранён')};
+$('#specRebuild').onclick=async()=>{if(car.spec&&!await ask('Пересобрать спек из данных? Ручные правки заменятся.','Пересобрать'))return;const o={...car,spec:'',specAt:''};await put('kv',o,'car');car=o;renderSpec()};
 /* ===== Быстрый ввод: строки, Enter, подсказки, вставка списком ===== */
 const ROWF={wLines:()=>lineW(),pLines:()=>lineP(),pwLines:()=>pLineW(),ppLines:()=>pLineP()};
 const isPartBox=b=>b.id==='pLines'||b.id==='ppLines';
