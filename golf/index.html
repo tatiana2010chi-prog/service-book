@@ -963,12 +963,6 @@ $('#fwOut').addEventListener('click',async e=>{const b=e.target.closest('button'
     for(const x of [f,...(f.kind==='fw'?logs:[])])await del('files',x.id);await loadFiles()}
 });
 
-/* ---------- start ---------- */
-try{
-  D=await openDB();
-  navigator.storage?.persist?.().catch(()=>{});
-  await reload();showStore();
-}catch{gmsg('Браузер не даёт сохранять данные. Откройте приложение в обычном (не приватном) режиме Safari или Chrome.')}
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   const hadCtrl=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtrl&&!reloaded){reloaded=true;location.reload()}});
@@ -1155,6 +1149,9 @@ document.addEventListener('click',e=>{
   $(cfg.w).parentElement.querySelector('.ln.new')?.scrollIntoView({block:'center'});
 });
 
+/* ---------- start ---------- */
+try{D=await openDB();navigator.storage?.persist?.().catch(()=>{})}catch{D=null;gmsg('Браузер не даёт сохранять данные. Откройте приложение в обычном (не приватном) режиме Safari или Chrome.')}
+if(D){try{await reload();showStore()}catch(e){console.error(e);gmsg('Ошибка при отображении данных: '+(e&&e.message||e)+'. Данные не потеряны — напишите разработчику.')}}
 </script>
 </body>
 </html>
