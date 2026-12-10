@@ -404,7 +404,7 @@ input.mono,.vinchip{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spa
 </dialog>
 
 <dialog id="cdlg" style="width:min(420px,92vw)">
-  <div class="db"><p id="cText" style="margin-top:0"></p><div class="row" style="justify-content:flex-end"><button class="ghost" id="cNo">Отмена</button><button class="pri" id="cYes">Удалить</button></div></div>
+  <div class="db"><p id="cText" style="margin-top:0;white-space:pre-line"></p><div class="row" style="justify-content:flex-end"><button class="ghost" id="cNo">Отмена</button><button class="pri" id="cYes">Удалить</button></div></div>
 </dialog>
 <dialog id="vdlg" class="viewer"><div class="dh"><span></span><button class="x ghost" id="vClose" aria-label="Закрыть">×</button></div><div class="db"><img id="vImg" alt="Фото заказ‑наряда"></div></dialog>
 <div class="note" id="note" role="status"></div>
@@ -1101,7 +1101,8 @@ function parseLine(raw){
   let s=String(raw).replace(/[✅✔☑✓•▪►●◦❗️️*]/g,' ').replace(/\s+/g,' ').trim();
   s=s.replace(/^(\d{1,2}[.)]|[-–—])\s+/,'').trim();
   if(!s)return null;
-  if(/^[\d\s.,]+(км|km|т\.?км)?\.?$/i.test(s))return{skip:raw};
+  if(/^[\d\s.,]+(р\.?|руб\.?|рублей|₽)$/i.test(s))return{total:num(s.replace(/[^\d,]/g,'').replace(',','.'))};
+  if(/^[\d\s.,]+(км|km|т\.?км)?\.?$/i.test(s)){const n=num(s.replace(/[\s.]/g,''));if(n>curKm()+60000&&!/км|km/i.test(s))return{total:n};return{skip:raw}}
   if(/^[^\d]{2,60}:$/.test(s))return{skip:raw};
   let m=s.match(/^(итого|всего|сумма|общая сумма)(?=[\s:.]|$)[^\d]*([\d\s.,]+)/i);if(m)return{total:num(m[2].replace(/[\s.](?=\d{3}\b)/g,''))};
   let price=0,hasCur=false,hasSep=false;
@@ -1128,17 +1129,45 @@ function parseLine(raw){
   article=article.replace(/\s+/g,'').toUpperCase();
   let name=s.replace(/(^|\s)(арт(икул)?\.?|№)(?=\s|$)/ig,' ').replace(/\(\s*\)/g,'').replace(/\s[-–—:,;]+(?=\s|$)/g,' ').replace(/^[\s\-–—:,;]+|[\s\-–—:,;]+$/g,'').replace(/\s+/g,' ').trim();
   if(name)name=name[0].toUpperCase()+name.slice(1);
+  if(!name&&!article&&!brand&&price)return{total:price};
   const work=!article&&!brand&&WORKRX.test(' '+name);
   if(work)return{type:'w',name:name||String(raw).trim(),price};
   const q=qty||1;return{type:'p',name,article,brand,qty:q,price:q>1&&price?Math.round(price/q*100)/100:price,sum:price}
 }
-function parseList(text){const out={w:[],p:[],skip:[],total:0};for(const l of String(text).split(/\r?\n/)){const r=parseLine(l);if(!r)continue;if(r.skip)out.skip.push(r.skip.trim());else if(r.total)out.total=r.total;else out[r.type].push(r)}return out}
+function hdrOf(raw){let t=String(raw).replace(/[✅✔☑✓•▪►●◦❗️️*]/g,' ').replace(/\s+/g,' ').trim();if(!t)return null;let date='',km_=0,m;
+  m=t.match(/(?:^|\s)(\d{1,2})[./](\d{1,2})[./](\d{4}|\d{2})(?:\s*г\.?)?(?=\s|$|[,:;])/);if(m){let y=+m[3];if(y<100)y+=2000;if(+m[2]>=1&&+m[2]<=12&&+m[1]>=1&&+m[1]<=31){date=y+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');t=t.replace(m[0],' ')}}
+  m=t.match(/(?:^|\s)(?:пробег\s*)?(\d{1,3}(?:[  .]\d{3})|\d{4,6})\s*(?:км|km|т\.?\s?км)\.?(?=\s|$|[,:;])/i);if(m){km_=num(m[1].replace(/[  .]/g,''));t=t.replace(m[0],' ')}
+  else{m=t.match(/^\s*(?:пробег\s*)?(\d{5,6})\s*:?\s*$/i);if(m&&num(m[1])<=curKm()+60000){km_=num(m[1]);t=''}}
+  if(!date&&!km_)return null;
+  t=t.replace(/^[\s\-–—:,.]+|[\s\-–—:,.]+$/g,'').trim();
+  if(/\d{3,}\s*(р\.?|руб|₽)/i.test(t)||/[-–—]\s*\d{3,}\s*$/.test(t))return null;
+  return{date,km:km_,title:t.length<=60?t:''}}
+function parseList(text){
+  const secs=[],skip=[];let cur={date:'',km:0,title:'',w:[],p:[],total:0,hdr:false};secs.push(cur);
+  const lines=[];for(const l of String(text).split(/\r?\n/)){const m=l.match(/^\s*[✅•\-–*]?\s*(замена|установка|снятие|чистка|промывка|ремонт|покупка|куплено)\s*:\s*(.+)$/i);
+    if(m&&m[2].includes(',')&&!/\d{3,}/.test(m[2]))for(const x of m[2].split(/\s*,\s*/).filter(Boolean))lines.push(m[1][0].toUpperCase()+m[1].slice(1).toLowerCase()+': '+x);else lines.push(l)}
+  for(const l of lines){const h=hdrOf(l);
+    if(h){if(cur.w.length||cur.p.length||cur.total){cur={date:'',km:0,title:'',w:[],p:[],total:0,hdr:false};secs.push(cur)}cur.hdr=true;if(h.date)cur.date=h.date;if(h.km)cur.km=h.km;if(h.title)cur.title=cur.title?cur.title+' · '+h.title:h.title;continue}
+    const r=parseLine(l);if(!r)continue;if(r.skip)skip.push(r.skip.trim());else if(r.total)cur.total=r.total;else cur[r.type].push(r)}
+  const S=secs.filter(x=>x.w.length||x.p.length||x.hdr);
+  return{sections:S,w:S.flatMap(x=>x.w),p:S.flatMap(x=>x.p),total:S.length===1?S[0].total:0,skip}}
 const PASTE={v:{w:'#wLines',p:'#pLines',form:'#vform'},p:{w:'#pwLines',p:'#ppLines',form:'#pform'}};
-document.addEventListener('click',e=>{
+document.addEventListener('click',async e=>{
   const t=e.target.closest('[data-paste],[data-parse]');if(!t)return;
   if(t.dataset.paste){const b=document.querySelector('[data-pbox='+t.dataset.paste+']');b.hidden=!b.hidden;if(!b.hidden)b.querySelector('textarea').focus();return}
   const k=t.dataset.parse,cfg=PASTE[k],box=document.querySelector('[data-pbox='+k+']'),ta=box.querySelector('textarea'),msg=document.querySelector('[data-pmsg='+k+']');
   const r=parseList(ta.value);if(!r.w.length&&!r.p.length&&!r.total){msg.textContent='Не нашла ни одной строки';return}
+  const vs=r.sections.filter(x=>x.w.length||x.p.length);
+  if(k==='v'&&vs.length>=2&&!editing){
+    const list=vs.map(x=>'• '+([x.date?dRu(x.date):'',x.km?km(x.km):'',x.title].filter(Boolean).join(', ')||'без даты')+' — '+(x.w.length+x.p.length)+' поз.').join('\n');
+    if(await ask('В заметке '+vs.length+' визита(ов):\n'+list+'\n\nСоздать их отдельными визитами? «Отмена» — всё в один визит.','Создать '+vs.length)){
+      let mx=num(car.mileage);
+      for(const x of vs){const v={id:uid(),date:x.date,mileage:x.km||0,shop:x.title||'Из заметки',orderNo:'',total:x.total||0,notes:'Внесено из заметки',
+        works:x.w.map(w=>({name:w.name,hours:0,price:w.price||0})),parts:x.p.map(q=>({article:q.article,brand:q.brand,name:q.name,qty:q.qty,price:q.price||0})),photos:[],updatedAt:Date.now()};
+        await put('visits',v);mx=Math.max(mx,v.mileage)}
+      if(mx>num(car.mileage))await put('kv',{...car,mileage:mx},'car');
+      ta.value='';box.hidden=true;$('#dlg').close();await reload();note('Создано визитов: '+vs.length);return}}
+  if(k==='v'){const h=r.sections.find(x=>x.hdr),f=$('#vform');if(h){if(h.date)f.date.value=h.date;if(h.km&&!num(f.mileage.value)||h.km&&r.sections.length===1)f.mileage.value=h.km;if(h.title&&!f.shop.value)f.shop.value=h.title}}
   const put2=(sel,items,mk)=>{const bx=$(sel);[...bx.children].filter(rowEmpty).forEach(x=>x.remove());for(const it of items){const row=mk(it);row.classList.add('new');bx.append(row)}if(!bx.children.length)bx.append(ROWF[bx.id]())};
   if(k==='v'){put2(cfg.w,r.w,x=>lineW({name:x.name,price:x.price||''}));put2(cfg.p,r.p,x=>lineP({name:x.name,article:x.article,brand:x.brand,qty:x.qty,price:x.price||''}))}
   else{put2(cfg.w,r.w,x=>pLineW({name:x.name,price:x.price}));put2(cfg.p,r.p,x=>pLineP({name:x.name,article:x.article,brand:x.brand,qty:x.qty,price:x.price}))}
