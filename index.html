@@ -34,8 +34,8 @@ h2{font-size:22px;margin:0 0 12px;font-weight:600}
 .odo{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
 .odo span{background:#0c0d0f;border:1px solid #33363b;border-radius:6px;font:600 clamp(28px,5vw,52px)/1 "Golos Text";font-variant-numeric:tabular-nums;padding:10px clamp(6px,1vw,12px);box-shadow:inset 0 -14px 18px rgba(255,255,255,.04);color:#ff9d3c;text-shadow:0 0 12px rgba(255,140,40,.45)}
 .odo span.u{background:none;border:0;box-shadow:none;font-size:18px;color:#a9acb2;padding-left:8px}
-.odoedit{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;color:#a9acb2;font-size:14px}
-.odoedit input{width:150px;background:#0c0d0f;color:#fff;border-color:#3a3d42}
+.odoedit{margin-top:14px;display:flex;gap:8px;flex-wrap:nowrap;align-items:center;color:#a9acb2;font-size:14px;max-width:480px}.odoedit span{white-space:nowrap;flex:none}.odoedit button{flex:none;margin:0}
+.odoedit input{flex:1 1 auto;min-width:0;width:auto;background:#0c0d0f;color:#fff;border-color:#3a3d42}
 .gauges{display:grid;gap:12px}
 .g{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;font-size:15px}
 .g b{font-weight:500}.g em{font-style:normal;color:#c4c6ca;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -43,7 +43,7 @@ h2{font-size:22px;margin:0 0 12px;font-weight:600}
 .g .bar i{display:block;height:100%;border-radius:4px;background:#5fc28c;transition:width .6s}
 .g.soon .bar i{background:#f0a640}.g.over .bar i{background:var(--red)}.g.over em{color:#ff8a80}
 .gempty{color:#a9acb2;font-size:15px}
-.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px;max-width:480px}.acts>button{width:100%;margin:0;white-space:nowrap}.acts>#btnUpload{grid-column:1/-1}
 button,.btn{font:500 15px "Golos Text",sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 button.pri{background:#1c69d4;border-color:#1c69d4;color:#fff}
 button.ghost{background:transparent}
@@ -138,6 +138,10 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .plan{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
 .plan.high{border-left-color:var(--red)}.plan.mid{border-left-color:var(--warn)}.plan.low{border-left-color:var(--ok)}.plan.done{opacity:.75}
 .plan h3{margin:0;font-size:19px}
+.plan.vc{padding:0}
+.pdet .vdate.high{color:var(--red)}.pdet .vdate.mid{color:var(--warn)}.pdet .vdate.low{color:var(--ok)}.pdet .vdate.done{color:var(--mute)}.pdet .vdate .lt{color:var(--red)}
+.pdet .vsum .muted{font-size:14px;font-weight:400}
+@media(min-width:601px){.pdet .vdate{min-width:118px}}
 .tags{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
 .tag{font-size:13px;padding:2px 10px;border-radius:20px;border:1px solid var(--line);white-space:nowrap;color:var(--mute)}
 .tag.high{color:var(--red);border-color:currentColor}.tag.mid{color:var(--warn);border-color:currentColor}.tag.low{color:var(--ok);border-color:currentColor}.tag.late{background:var(--red);color:#fff;border-color:var(--red)}
@@ -640,24 +644,27 @@ function workItem(w,o={}){
   return itHead(w.name,true)+'<div class="it-b"><div class="it-n">'+esc(w.name||'Работа')+'</div>'+
   '<div class="it-p">'+(num(w.price)?'Работа: <b>'+rub(w.price)+'</b>':'<span class="muted">цена не указана</span>')+(num(w.hours)?' · '+esc(w.hours)+' н/ч':'')+'</div>'+itLast(o.last)+'</div></div>';
 }
+const POPEN=new Set();
 function planCard(p){
   const tot=planWorks(p)+planParts(p),done=p.status==='done';
   const late=!done&&p.date&&p.date<today();
-  return '<article class="plan '+(done?'done':esc(PR[p.priority]?p.priority:'mid'))+'">'+
-  '<div class="vhead"><h3>'+esc(p.title)+'</h3><span class="vsum">'+(tot?rub(tot):'<span class="muted">цена не указана</span>')+'</span></div>'+
-  '<div class="tags">'+(done?'':'<span class="tag '+esc(p.priority)+'">'+esc(PR[p.priority]||'Скоро')+'</span>')+'<span class="tag">'+esc(ST[p.status]||ST.plan)+'</span>'+
-  (p.date?'<span class="tag'+(late?' late':'')+'">'+(done?'сделано ':late?'просрочено: ':'план: ')+dRu(done&&p.doneDate?p.doneDate:p.date)+'</span>':(done?'':'<span class="tag">дата не назначена</span>'))+'</div>'+
+  const n=(p.works||[]).length+(p.parts||[]).length;
+  const dt=p.date?((done?'сделано ':late?'<span class="lt">просрочено </span>':'')+dRu(done&&p.doneDate?p.doneDate:p.date)):(done?'':'без даты');
+  return '<article class="plan vc '+(done?'done':esc(PR[p.priority]?p.priority:'mid'))+'" data-plid="'+esc(p.id)+'"><details class="vdet pdet"'+(POPEN.has(p.id)?' open':'')+'><summary>'+
+  '<span class="vdate '+(done?'done':esc(PR[p.priority]?p.priority:'mid'))+'">'+(done?'Выполнено':esc(PR[p.priority]||'Скоро'))+(dt?'<small>'+dt+'</small>':'')+'</span>'+
+  '<span class="vtitle"><b>'+esc(p.title)+'</b><small>'+esc(ST[p.status]||ST.plan)+(n?' · '+n+' поз.':'')+'</small></span>'+
+  '<span class="vsum">'+(tot?rub(tot):'<span class="muted">без цены</span>')+'</span></summary><div class="vbody">'+
   (p.source?'<div class="meta">'+esc(p.source)+'</div>':'')+
   ((p.works||[]).length?'<div class="ilist"><div class="ilh">Работы</div>'+p.works.map(w=>workItem(w,{last:done?undefined:lastOf(w.name)})).join('')+'</div>':'')+
   ((p.parts||[]).length?'<div class="ilist"><div class="ilh">Запчасти</div>'+p.parts.map((x,i)=>partItem(x,{links:!done,last:done?undefined:lastOf(x.name,x.article),check:'<input type="checkbox" class="chk" data-pbuy="'+esc(p.id)+'" data-i="'+i+'"'+(x.bought?' checked':'')+(done?' disabled':'')+' aria-label="Куплено">'})).join('')+'</div>':'')+
   (p.notes?'<p class="muted" style="margin:10px 0 0">'+esc(p.notes)+'</p>':'')+
-  '<div class="vacts">'+(done?'':'<button class="sm pri" data-pdone="'+esc(p.id)+'">Сделано → в историю</button>')+'<button class="sm" data-pedit="'+esc(p.id)+'">Изменить</button><button class="sm ghost" data-pdel="'+esc(p.id)+'">Удалить</button></div></article>';
+  '<div class="vacts">'+(done?'':'<button class="sm pri" data-pdone="'+esc(p.id)+'">Сделано → в историю</button>')+'<button class="sm" data-pedit="'+esc(p.id)+'">Изменить</button><button class="sm ghost" data-pdel="'+esc(p.id)+'">Удалить</button></div></div></details></article>';
 }
 function renderPlans(){queueMicrotask(()=>renderBadges());
   const open=sortPlans(planOpen()),done=plans.filter(p=>p.status==='done').sort((a,b)=>(b.doneDate||b.date||'').localeCompare(a.doneDate||a.date||''));
   const sum=open.reduce((a,p)=>a+planWorks(p)+planParts(p),0),noPrice=open.filter(p=>!(planWorks(p)+planParts(p))).length;
   $('#planSum').textContent=open.length?('Запланировано: '+open.length+' · на '+rub(sum)+(noPrice?' · без цены: '+noPrice:'')):'Запланированных ремонтов нет.';
-  $('#planOut').innerHTML=(open.length?open.map(planCard).join(''):'<div class="empty">Добавьте ремонт: рекомендацию сервиса, плановую замену или то, что заметили сами.</div>')+
+  $('#planOut').innerHTML=(open.length>1?'<div class="vtools"><button type="button" class="sm ghost" id="pAll">'+(open.every(p=>POPEN.has(p.id))?'Свернуть все':'Развернуть все')+'</button></div>':'')+(open.length?open.map(planCard).join(''):'<div class="empty">Добавьте ремонт: рекомендацию сервиса, плановую замену или то, что заметили сами.</div>')+
     (done.length?'<details class="donebox"><summary>Выполнено ('+done.length+')</summary>'+done.map(planCard).join('')+'</details>':'');
 }
 function renderBuy(){queueMicrotask(()=>renderBadges());
@@ -688,6 +695,8 @@ $('#buyCopy').onclick=async()=>{
   if(!lines.length){note('Всё куплено');return}
   try{await navigator.clipboard.writeText(lines.join('\n'));note('Список скопирован: '+lines.length+' поз.')}catch{note('Не удалось скопировать')}
 };
+$('#planOut').addEventListener('toggle',e=>{const d=e.target;if(!d.classList?.contains('pdet'))return;const id=d.closest('[data-plid]').dataset.plid;d.open?POPEN.add(id):POPEN.delete(id);const b=$('#pAll');if(b)b.textContent=planOpen().every(p=>POPEN.has(p.id))?'Свернуть все':'Развернуть все'},true);
+$('#planOut').addEventListener('click',e=>{if(e.target.id!=='pAll')return;const op=!planOpen().every(p=>POPEN.has(p.id));document.querySelectorAll('#planOut > article details.pdet').forEach(d=>d.open=op)});
 $('#planOut').addEventListener('click',async e=>{
   const ed=e.target.closest('[data-pedit]'),dl=e.target.closest('[data-pdel]'),dn=e.target.closest('[data-pdone]');
   if(ed)openPlan(plans.find(p=>p.id===ed.dataset.pedit));
